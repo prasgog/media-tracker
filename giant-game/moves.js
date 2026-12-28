@@ -54,12 +54,12 @@ const MV={
     lock(G,A){ A.fr=flat(G.pos); A.at=add(A.fr,G.aim(A,.75).sub(A.fr).clampLength(0,52)); if(A.at.length()>93) A.at.setLength(93); A.r=2.1*G.s+3.4; A.Ta=.72+.03*G.s; FX.ring(A.at,.5,A.r,CUE+A.Ta,0xff3020,true); },
     wind(G,A,q,o){ o.pitch=.6*q; o.hip=lerp(4.7,2.35,q)*G.s; for(const i of [0,1]) G.H(i,-1.9*q+.3,(i?1:-1)*2.2,3.4,9); },
     burst(G,A,t,o){ const q=clamp(t/A.Ta,0,1), p=A.fr.clone().lerp(A.at,q), h=2.4*G.s+3; if(q<1){ const d=add(p,G.pos,-1); d.y=4*h*q*(1-q)-G.pos.y; G.carry(d); o.pitch=lerp(-.15,.7,sm(.35,1,q)); o.hip=lerp(4.9,3.6,q)*G.s; for(const i of [0,1]){ const g=i?1:-1; G.H(i,lerp(-.4,2.2,sm(.5,1,q)),g*1.5,lerp(9.6,3.5,sm(.6,1,q)),15); G.F(i,lerp(-.9,.6,q)+(i?.5:-.3),.9*g,.9*Math.sin(q*Math.PI)); } if(!A.w8){ A.w8=1; SND.whoosh(2.5); FX.burst(flat(G.pos),24,L_().ground,2.4*G.s,.3*G.s,.6,1); } }
-      else { o.pitch=1.1; o.hip=2.4*G.s; for(const i of [0,1]){ G.H(i,2.5,(i?1:-1)*1.7,.42,30); G.F(i,.3*(i?1:-1),(i?1:-1)*1.15,0); } if(!A.hit){ A.hit=1; G.carry(V(0,-G.pos.y,0)); for(const i of [0,1]) Tools.footDown(G.feet[i].p,G.s); G.boom(A.at,A.r,HEAVY()+8,1.4); G.hip.v-=9*G.s; } } },
+      else { o.pitch=1.1; o.hip=2.4*G.s; for(const i of [0,1]){ G.H(i,2.5,(i?1:-1)*1.7,.42,30); G.F(i,.3*(i?1:-1),(i?1:-1)*1.15,0); } if(!A.hit){ A.hit=1; G.carry(V(0,-G.pos.y,0)); for(const i of [0,1]) Tools.footDown(G.feet[i].p,G.s); if(G.act!==A) return; G.boom(A.at,A.r,HEAVY()+8,1.4); G.hip.v-=9*G.s; } } },
     rec(G,A,q,o){ const u=sm(.55,1,q); o.pitch=lerp(1.0,.2,u); o.hip=lerp(2.5,4.5,u)*G.s; if(u<.4) for(const i of [0,1]) G.H(i,2.5,(i?1:-1)*1.7,.45,12); } },
   stomp:{ W:.9,B:.3,R:1.1,link:.16, gl:(G,A)=>G.B['ft'+A.i].b,
     lock(G,A){ A.at=G.aim(A,.3); G.goTo(A,A.at,1.1,5,.17,.1); A.r=.9*G.s+1.7; FX.ring(A.at,.3,A.r,CUE+.16,0xff3020,true); },
     wind(G,A,q,o){ const g=A.i?1:-1; o.pitch=-.18*q; o.roll=g*.16*q; o.hip=4.85*G.s; G.F(A.i,.9*q,.8*g,2.3*sm(0,.8,q)); for(const i of [0,1]) G.H(i,.3,(i?1:-1)*2.6,6.2,8); },
-    burst(G,A,t,o){ G.lunge(A,t); o.pitch=.4; o.hip=3.9*G.s; const ft=G.feet[A.i]; G.ftT[A.i]={p:A.at.clone().setY(.36*G.s),w:36}; for(const i of [0,1]) G.H(i,-.6,(i?1:-1)*2.4,4,12); if(!A.hit&&t>.13&&(ft.p.y<.7*G.s||t>.24)){ A.hit=1; Tools.footDown(ft.p,G.s); G.boom(A.at,A.r,LIGHT()+9,.8); } },
+    burst(G,A,t,o){ G.lunge(A,t); o.pitch=.4; o.hip=3.9*G.s; const ft=G.feet[A.i]; G.ftT[A.i]={p:A.at.clone().setY(.36*G.s),w:36}; for(const i of [0,1]) G.H(i,-.6,(i?1:-1)*2.4,4,12); if(!A.hit&&t>.13&&(ft.p.y<.7*G.s||t>.24)){ A.hit=1; Tools.footDown(ft.p,G.s); if(G.act!==A) return; G.boom(A.at,A.r,LIGHT()+9,.8); } },
     rec(G,A,q,o){ o.pitch=lerp(.45,.15,q); o.hip=lerp(4,4.6,q)*G.s; if(q>.35) G.ftT=[null,null]; } },
   volley:{ W:1.1,R:1.2,link:.3, gl:G=>G.B.ha1.b, dur:A=>.62*A.n+.1,
     lock(){},
@@ -213,7 +213,7 @@ Object.assign(Giant.prototype,{ slowMul:1, sleeping:false, phase2:false, goal:nu
   stun(t){ if(this.dead||this.act.k==='kneel'||this.act.k==='pin') return; if(time-(this.stT??-9)<5) t*=.5; this.stT=time; this.cancel(); this.stag=Math.max(this.stag,t); if(this.act.k!=='idle') this.start('idle'); this.cd=Math.max(this.cd,.5); },
   pin(sec=4){ if(this.dead||this.act.k==='kneel') return; this.cancel(); this.stag=0; SND.roar(.9); cam3.shake(.6); this.start('pin',{len:sec}); this.move.set(0,0,0); },
   /* สะดุดใย: ถ้ากำลังพุ่งหรือวิ่งเร็ว ล้มคุกเข่าไถลไป ถ้าเดินช้าแค่เซ */
-  trip(){ if(this.dead||this.act.k==='kneel') return false; const A=this.act, fast=(A.k==='dash'||A.k==='ram')&&A.t>A.w&&A.dir; if(fast||this.move.length()>this.ai.v*.85){ this.fallKneel(6.5,fast?A.dir.clone().multiplyScalar(26):this.move.clone().multiplyScalar(1.4)); tell('สะดุดล้ม! รีบขึ้นหลังมัน',2.5); return true; } this.stun(1.2); return false; },
+  trip(){ if(this.dead||this.act.k==='kneel') return false; const A=this.act, fast=/dash|ram|leap/.test(A.k)&&A.t>A.w; if(fast||this.move.length()>this.ai.v*.85){ this.fallKneel(6.5,fast&&A.dir?A.dir.clone().multiplyScalar(26):this.move.clone().multiplyScalar(1.4)); tell('สะดุดล้ม! รีบขึ้นหลังมัน',2.5); return true; } this.stun(1.2); return false; },
   fallKneel(len,slide){ if(this.dead) return; if(this.act.k!=='kneel'){ this.cancel(); this.start('kneel',{hp:this.hp,len,sl:slide||null}); this.stag=0; cam3.shake(.7); SND.roar(1); FX.burst(flat(this.pos),26,L_().ground,2.4*this.s,.3*this.s,.6,1.2); if(!this.final) tell('ยักษ์คุกเข่า รีบขึ้นไปฟันหลังคอ',3); } else this.act.t=0; },
 });
 { const g=Giant.prototype, dmg=g.damage, disp=g.dispose;

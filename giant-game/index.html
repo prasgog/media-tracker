@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ล้มยักษ์</title>
-<meta name="claude:search" content="A Thai 3D third-person giant-slaying action game for phones, played sideways with finger drags and no on-screen buttons. Run, climb, swing on webs and launch on twin cables, lay traps, build a momentum gauge and strike weak points. Five giants, blockout art, a falling cutscene after each. Like Shadow of the Colossus mixed with Attack on Titan.">
+<meta name="claude:search" content="A hard Thai 3D third-person giant-slaying action game for phones, played sideways with finger drags only and no on-screen buttons. Defend a village: bring the giant down before every house is wrecked. Climb and swing on its body, drive stakes, string webs between pillars, lie flat under its ray, ride a horse to restock, and seal the cave where it heals. Five giants, learnable attack patterns, blockout art. Like Shadow of the Colossus mixed with Attack on Titan and Dark Souls.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap">
 <style>
@@ -17,15 +17,34 @@ html,body{height:100%;overflow:hidden;background:#2a1420;touch-action:none;overs
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .fade{transition:opacity .35s,visibility .35s}
 #top{position:absolute;top:calc(14px + var(--st));left:50%;width:44%;transform:translateX(-50%);text-align:center;font-weight:600;font-size:15px;text-shadow:0 1px 4px #0008}
-#hp{height:7px;background:#0006;margin-top:3px;overflow:hidden}
-#hp i{display:block;height:100%;background:#ff4b3a;transform-origin:0 0}
-#flow{position:absolute;bottom:calc(16px + var(--sb));left:50%;transform:translateX(-50%);display:flex;gap:4px;width:32%}
-#flow b{flex:1;height:8px;background:#0006;overflow:hidden;transform:skewX(-20deg)}
+#hp,#php{position:relative;background:#0007;overflow:hidden}
+#hp{height:7px;margin-top:2px}
+#hp i,#php i{position:absolute;inset:0;background:#ffc93c;transform-origin:0 0}
+#hp i+i{background:#ff4b3a}#php i+i{background:#e8483a}
+#town{display:flex;justify-content:center;align-items:center;gap:3px;height:16px;margin-top:4px;font-size:13px;line-height:1}
+#town svg,#kit svg{width:13px;height:13px;display:block;filter:drop-shadow(0 1px 1px #0009)}
+#homes{display:flex;gap:3px}
+#homes i{color:#fff1d6;transform-origin:50% 100%;transition:transform .5s,color .5s}
+#homes .hurt{color:#ffb14a}#homes .hit{color:#ff5a2a;animation:burn .12s infinite alternate}
+#homes .gone{color:#1d0f16;transform:scaleY(.45)}
+@keyframes burn{from{translate:-1px 0}to{translate:1px -1px}}
+#folk{display:flex;align-items:center;gap:1px;margin-left:8px}
+#low{position:absolute;bottom:calc(16px + var(--sb));left:50%;transform:translateX(-50%);width:32%}
+#php{height:7px;margin:5px 0 4px}
+#flow{display:flex;gap:4px}
+#flow b{flex:1;height:6px;background:#0006;overflow:hidden;transform:skewX(-20deg)}
 #flow b i{display:block;height:100%;background:#25e6cf;transform-origin:0 0}
 #flow.full b i{background:#fff}
-#traps{position:absolute;bottom:calc(30px + var(--sb));left:50%;transform:translateX(-50%);display:flex;gap:6px}
-#traps i{width:8px;height:8px;transform:rotate(45deg);background:#ffe14d}
-#traps i.off{background:#0006}
+#kit{display:flex;justify-content:center;gap:12px;font-weight:600;font-size:13px;line-height:13px;text-shadow:0 1px 3px #000a}
+#kit i{display:flex;gap:3px;font-style:normal;color:#fff1d6}#kit u{text-decoration:none}
+#kit i.off{opacity:.38}
+#edge>div{position:absolute;left:0;top:0;width:0;height:0;opacity:0;color:#fff1d6;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 3px #000b)}
+#edge b{position:absolute;left:-8px;top:-11px;width:16px;height:22px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%,35% 50%)}
+#edge svg{position:absolute;left:-13px;top:-13px;width:26px;height:26px;color:#fff6e6}
+#edge .bad{color:#ff2a1a}#edge .warn{color:#ffb02e}#edge .cave{color:#c9a2ff}
+#safe{position:absolute;visibility:hidden;padding-left:max(var(--sl),var(--sr))}
+#c{transition:filter .9s}.dead #c{filter:grayscale(.9) brightness(.55) contrast(1.1)}
+.dead #card{bottom:auto;top:27%;transition:opacity .9s .25s}.dead #card h2{color:#ff5746;font-size:clamp(40px,17vmin,96px)}
 #hurt{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,#c00014 120%)}
 #white{position:absolute;inset:0;background:#fff6e6;opacity:0}
 #black{position:absolute;inset:0;background:#1c0c15;opacity:0;transition:opacity .3s}
@@ -48,19 +67,32 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 </head>
 <body>
 <div id="stage">
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <symbol id="i-house" viewBox="0 0 24 24"><path fill="currentColor" d="M1 12 12 2l11 10h-3v10H4V12z"/></symbol>
+    <symbol id="i-man" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM5 23c0-7 2-10 7-10s7 3 7 10z"/></symbol>
+    <symbol id="i-trap" viewBox="0 0 24 24"><path fill="currentColor" d="M1 22 6 7l3.5 8L12 2l2.5 13L18 7l5 15z"/></symbol>
+    <symbol id="i-stake" viewBox="0 0 24 24"><path fill="currentColor" d="M5 1h14v5h-4l-3 17L9 6H5z"/></symbol>
+    <symbol id="i-web" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 1v22M2 6.5l20 11M22 6.5 2 17.5M12 5l6 3.5v7L12 19l-6-3.5v-7z"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path fill="currentColor" d="M8 1h8v3h-1v5l6 10q1 4-3 4H6q-4 0-3-4L9 9V4H8z"/></symbol>
+    <symbol id="i-horse" viewBox="0 0 24 24"><path fill="currentColor" d="M10 1l3 3c6 2 9 8 9 19H9c0-5 3-6 3-9-3 0-4 3-7 3-2 0-4-2-3-4l6-8z"/></symbol>
+    <symbol id="i-cave" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M1 22 5 8l6-6 7 4 5 16zM7 22h10v-5a5 5 0 0 0-10 0z"/></symbol>
+    <symbol id="i-claw" viewBox="0 0 24 24"><path fill="currentColor" d="M9 1h6l-1 14h-4zM12 17a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></symbol>
+    <symbol id="i-ray" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M1 12Q12 0 23 12 12 24 1 12zm11-4.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/></symbol>
+  </defs></svg>
   <canvas id="c"></canvas>
   <div id="hurt"></div><div id="white"></div>
   <div id="hud" class="fade" style="opacity:0">
-    <div id="top"><span id="gname"></span><div id="hp"><i></i></div></div>
-    <div id="traps"></div>
-    <div id="flow"></div>
+    <div id="top"><span id="gname"></span><div id="hp"><i></i><i></i></div>
+      <div id="town"><div id="homes"></div><div id="folk"><svg viewBox="0 0 24 24"><use href="#i-man"/></svg><span></span></div></div></div>
+    <div id="low"><div id="kit"></div><div id="php"><i></i><i></i></div><div id="flow"></div></div>
+    <div id="edge"></div>
   </div>
   <div id="nums"></div>
   <div class="bar" id="b1"></div><div class="bar" id="b2"></div>
   <div id="hint" class="fade"></div><div id="ghost"></div>
   <div id="card" class="fade"><h2></h2><p></p></div>
-  <div id="title" class="fade"><h1>ล้มยักษ์</h1><p class="lv"></p><p>แตะเพื่อเริ่ม ปัดซ้ายหรือขวาเพื่อเลือกด่าน</p></div>
-  <div id="black"></div>
+  <div id="title" class="fade"><h1>ล้มยักษ์</h1><p>ล้มมันให้ได้ก่อนหมู่บ้านพัง</p><p class="lv"></p><p>แตะเพื่อเริ่ม ปัดซ้ายหรือขวาเพื่อเลือกด่าน</p></div>
+  <div id="black"></div><div id="safe"></div>
   <div id="load">กำลังปลุกยักษ์</div>
 </div>
 <script>addEventListener('error',e=>{ const l=document.getElementById('load'); if(l&&e.message&&!/three missing/.test(e.message)) l.textContent='เครื่องนี้เปิดภาพ 3 มิติไม่ได้ ลองปิดแอปอื่น หรือเปิดด้วยเบราว์เซอร์ตัวอื่น'; });</script>
@@ -70,6 +102,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <script src="tools.js"></script>
 <script src="horse.js"></script>
 <script src="moves.js"></script>
+<script src="ui.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
