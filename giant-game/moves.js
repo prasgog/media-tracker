@@ -35,10 +35,10 @@ const MV={
     burst(G,A,t,o){ const g=A.i?1:-1; G.lunge(A,t); o.pitch=1.22; o.hip=2.9*G.s; o.twist=-g*.3; G.handT[A.i].copy(A.at).setY(.42*G.s); G.handW[A.i]=30; G.H(1-A.i,-.6,-g*2.2,4.4,10); if(!A.hit&&t>.17&&(G.hands[A.i].x.y<.95*G.s||t>.3)){ A.hit=1; G.boom(A.at,A.r,G.armless(A.i)?LIGHT():HEAVY()); } },
     rec(G,A,q,o){ const u=sm(.55,1,q); o.pitch=lerp(1.22,.3,u); o.hip=lerp(2.9,4.4,u)*G.s; o.twist=(A.i?-1:1)*.3*(1-u); if(u<.3){ G.handT[A.i].copy(A.at).setY(.42*G.s); G.handW[A.i]=20; } } },
   sweep:{ W:.95,B:.42,R:1.1,link:.28, gl:(G,A)=>G.B['ha'+A.i].b,
-    lock(G,A){ A.at=G.aim(A,.3); G.goTo(A,A.at,3.0,7,.2,.35); if(level<2) tell('กระโดด!',.8); },
+    lock(G,A){ A.at=G.aim(A,.3); G.goTo(A,A.at,3.7,7,.17,.35); if(level<2) tell('กระโดด!',.8); },
     wind(G,A,q,o){ const g=A.i?1:-1; A.off=g*.75*q; o.pitch=.75*q; o.hip=lerp(4.7,2.9,q)*G.s; o.twist=g*.75*q; const a=lerp(.6,2.0,q)*g; G.H(A.i,Math.cos(a)*3.2,Math.sin(a)*3.2,lerp(3,1.3,q),10); G.H(1-A.i,1.2,-g*1.6,3.2,8); },
-    burst(G,A,t,o){ const g=A.i?1:-1, k=sm(0,.34,t); G.lunge(A,t,true); G.spin(-g*2.0*(k-(A.k0||0))); A.k0=k; o.noTurn=1; o.pitch=1.2; o.hip=2.5*G.s; o.twist=-g*.5*k; const a=lerp(1.5,-.35,k)*g; G.H(A.i,Math.cos(a)*3.6,Math.sin(a)*3.6,.42,34); G.H(1-A.i,-1,-g*2,3.4,10);
-      if(t>.03&&t<.36){ if(!A.w8){ A.w8=1; SND.whoosh(2.2); } const h=G.B['ha'+A.i], cap=Math.min(.86*G.s,1.75); if(P.pos.y<cap&&P.mode!=='body'&&Math.min(h.dist(add(P.pos,UP,.5)),h.dist(add(P.pos,UP,1.3)))<.45) G.hitP(LIGHT()+10,add(G.side.multiplyScalar(-g*13),UP,8)); G.scrape(h.b); } },
+    burst(G,A,t,o){ const g=A.i?1:-1, k=sm(0,.34,t); G.lunge(A,t,true); G.spin(-g*2.0*(k-(A.k0||0))); A.k0=k; o.noTurn=1; o.pitch=1.2; o.hip=2.5*G.s; o.twist=-g*.5*k; const a=lerp(1.5,-.35,k)*g; G.H(A.i,Math.cos(a)*3.6,Math.sin(a)*3.6,.55,34); G.H(1-A.i,-1,-g*2,3.4,10);
+      if(t>.03&&t<.36){ if(!A.w8){ A.w8=1; SND.whoosh(2.2); } const h=G.B['ha'+A.i], fa=G.B['fa'+A.i], cap=Math.min(.86*G.s,1.75), c0=add(P.pos,UP,P.prone?.2:.5), c1=add(P.pos,UP,P.prone?.3:1.3); if(P.pos.y<cap&&P.mode!=='body'&&Math.min(h.dist(c0),h.dist(c1),fa.dist(c0),fa.dist(c1))<.5) G.hitP(LIGHT()+10,add(G.side.multiplyScalar(-g*13),UP,8)); G.scrape(h.b); } },
     rec(G,A,q,o){ const g=A.i?1:-1,u=sm(.4,1,q); o.pitch=lerp(1.05,.2,u); o.hip=lerp(2.7,4.5,u)*G.s; o.twist=-g*.6*(1-u); if(u<.5) G.H(A.i,3,-g*1.6,.8,9); } },
   dash:{ W:1.05,R:1.35,link:.35, gl:(G,A)=>G.B['ua'+A.i].a, dur:A=>A.D,
     lock(G,A){ const at=G.aim(A,.3), d=at.distanceTo(flat(G.pos)); A.v=30+5*G.s; A.L=clamp(d+3.5*G.s,14,62); A.D=A.L/A.v; A.dir=unit(at.sub(flat(G.pos)),G.f); for(let i=1;i<=4;i++) FX.ring(add(G.pos,A.dir,A.L*i/4),.3,1.5*G.s,CUE+.15,0xff3020,true); },
@@ -163,7 +163,7 @@ Object.assign(Giant.prototype,{ slowMul:1, sleeping:false, phase2:false, goal:nu
     if(!A.lk){ A.lk=1; M.lock(this,A); } const B=M.dur?M.dur(A):M.B, t=A.t-A.w; if(t<B){ o.Q=3.4; M.burst(this,A,t,o); return; }
     if(A.pw===undefined){ A.pw=1; M.burst(this,A,B-1e-4,o); if(this.act!==A) return; } // เฟรมยาวแค่ไหน จังหวะโดนก็ไม่หาย
     this.beam=null; const nx=this.seq&&this.seq.i+1<this.seq.m.length&&!(on&&!A.tg)&&state==='play', R=nx?M.link:M.R*(this.phase2?.88:1), q=(t-B)/R; o.Q=1.2; o.turn=nx?1:q>.75?.6:0; if(q<1){ M.rec(this,A,nx?q*.6:q,o); return; }
-    if(nx){ const S=this.seq, [k,p={}]=S.m[++S.i]; this.begin(k,{...p,tg:S.tg&&S.tg.alive!==false?S.tg:undefined}); } else { this.seq=null; this.strN++; this.end(this.ai.cd*(A.k==='roar'?.3:1)*rnd(.8,1.15)); } },
+    if(nx){ const S=this.seq, [k,p={}]=S.m[++S.i]; this.begin(k,{...p,tg:S.tg&&S.tg.alive!==false?S.tg:undefined}); } else { this.seq=null; this.strN++; this.end(this.ai.cd*(A.k==='roar'?.3:A.tg?2.4:1)*rnd(.8,1.15)); /* พังบ้านแล้วเว้นช่วง ให้คนเล่นมาขวางทัน */ } },
   /* เลือกว่าจะไปทำอะไร: หนีไปนอน / ไล่คน / พังเสาที่คนยืน / พังหมู่บ้าน */
   pickGoal(on,dist){ const s=this.s, c=World.cave, hs=World.houses.filter(h=>h.alive), me={k:'player',pos:P.pos}, low=this.hp/this.maxHp; if(!this.final&&!this.noHeal&&this.healN<(level>=2?2:1)&&low<(this.healN?.25:.45)) return {k:'cave',pos:add(c.pos,c.out,c.closed?3.4*s:0)};
     if(on) return me; if(P.mode==='body'&&pillars.includes(P.surf)){ this.focus=4; return {k:'pillar',pos:flat(P.surf.a),tg:P.surf}; } if(!hs.length) return me; if(dist<5*s+5) this.focus=Math.max(this.focus,2.5); if(this.bored<3){ if(this.focus>0) return me; } else if(this.wreck>=(this.wk0??=this.wreck+1)){ this.bored=0; this.wk0=undefined; }
