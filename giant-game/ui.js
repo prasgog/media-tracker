@@ -10,7 +10,16 @@ const HELP={
   prone:['หมอบเดี๋ยวนี้ ปัดลงแล้วค้างนิ้วไว้','R','downHold'], flask:['เลือดน้อย ยืนบนพื้น ปัดลงแล้วค้างเพื่อดื่มยา','R','downHold'],
   horse:['วิ่งเข้าหาม้าเพื่อขี่และเติมของ','L','up'], hop:['ปัดขึ้นเพื่อกระโดดจากหลังม้า','R','up'],
   cave:['มันใกล้หนีไปนอนในถ้ำ ไปฟันไม้ค้ำปิดถ้ำก่อน','R','hold'], wake:['มันหลับเติมเลือดอยู่ รีบไปฟันให้ตื่น','R','hold'], protect:['มันกำลังพังบ้าน ฟันขามันให้หันมาหาเรา','R','hold'] };
-const PLAN=[['run','hit','roll','climb','trap'],['jump','stake'],['sling','pillar','web'],['sling','web'],['sling','god']];
+/* วิธีใช้อาวุธแต่ละแบบ (คำใบ้ขึ้นตามอาวุธที่ถือ) */
+Object.assign(HELP,{
+  f_tap:['แตะรัวๆ ฝั่งขวา ต่อยเป็นชุด','R','tap'], f_up:['ปัดขึ้นเข้าหายักษ์ กระโจนเกาะตัวมัน','R','up'], f_hold:['กดค้างแล้วปล่อย ทุบพื้นสะเทือน','R','hold'],
+  a_hold:['กดค้างแล้วปล่อย จามหนักๆ ใส่แขนขา','R','hold'], a_tap:['แตะเพื่อขว้างขวาน แตะอีกทีเรียกกลับ','R','tap'], a_arc:['ลากครึ่งวงกลม ฟันกวาดรอบตัว','R','arc'],
+  w_tap:['แตะเพื่อยิงใยใส่แขน ขา หรือหน้ามัน','R','tap'], w_back:['กดค้าง ลากลงมา แล้วปล่อย ดีดตัวเองพุ่งไป','R','back'],
+  b_fl:['ปัดไปทางไหน สลิงพาพุ่งไปทางนั้น','R','upHold'], b_tap:['แตะรัวๆ เฉือนเร็วสองดาบ','R','tap'], b_cir:['วาดวงกลม หมุนฟันรอบตัว','R','circle'],
+  g_hold:['กดค้างเพื่อบิน ลากนิ้วเพื่อเลี้ยว ปล่อยเพื่อร่อน','R','hold'], g_tap:['แตะเพื่อยิงจรวดตามเป้า','R','tap'], g_fl:['ปัดเพื่อพุ่งกลางอากาศ','R','side'],
+  swap:['อยู่กับม้า กดค้างฝั่งขวา ลากช้าๆ ไปข้างๆ เพื่อเปลี่ยนอาวุธ','R','side'], ult:['พลังเต็มแล้ว ปัดไปข้างๆ เพื่อรัวทั้งตัวมัน','R','side'] });
+const WPLAN={ fists:['f_tap','f_up','f_hold'], axe:['a_hold','a_tap','a_arc','jump'], web:['sling','w_tap','w_back'], blades:['b_fl','b_tap','b_cir'], wings:['g_hold','g_tap','g_fl'] };
+const PLAN=[['run','roll','climb','trap'],['stake'],['pillar','web'],['web'],['god']];
 function done(k){ if(state==='play') UI.learn(k); }
 function tell(t,d=2){ if(state!=='play'||UI.urgent()) return; $('hint').textContent=t; $('hint').style.opacity=1; tellT=d; }
 
@@ -25,6 +34,8 @@ const UI=(()=>{
   /* คำใบ้ตามสถานการณ์ เรียงตามความด่วน */
   const CTX=[
     ['prone',()=>!!G.beam&&(P.mode==='ground')&&!P.prone,1],
+    ['ult',()=>P.flow>=99.9&&!P.ult&&Weapons.ultNear()],
+    ['swap',()=>Weapons.fanOn>.5&&Weapons.owned.size>1],
     ['wake',()=>G.sleeping],
     ['cave',()=>caveOpen()&&World.total>0&&!G.final&&G.hp<G.maxHp*.62],
     ['flask',()=>P.hp<45&&kit().flask>0&&P.mode==='ground'],
@@ -75,10 +86,10 @@ const UI=(()=>{
     if(!ctx&&!todo.length||(helpWait-=dt)>0){ hide(); return; }
     helpT+=dt; if(!ctx&&helpT>8){ helpT=0; helpWait=todo.length>1?2:12; todo.push(todo.shift()); helpNow=null; return; } // ยังไม่ทำก็ไม่ค้างบังจอ สลับไปข้ออื่นก่อน
     helpNow=ctx?ctx[0]:todo[0]; const [t,side,k]=HELP[helpNow], q=rt%1.5/1.5, m=sm(.1,.6,q), D=view.h*.2; if($('hint').textContent!==t) $('hint').textContent=t; $('hint').style.opacity=1;
-    let x=view.w*(side==='L'?.2:.8), y=view.h*.58, s=1, o=1-sm(.75,1,q); if(k==='up') y-=D*m; if(k==='down') y+=D*m; if(k==='side') x+=D*(m-.5)*(Math.floor(rt/1.5)%2?1:-1); if(k==='upHold'||k==='downHold'){ y+=(k==='upHold'?-D:D)*sm(.05,.3,q); s=1-sm(.3,.45,q)*.18; } if(k==='hold'){ y+=(1-sm(0,.15,q))*-14; s=1-sm(.08,.2,q)*.18; }
+    let x=view.w*(side==='L'?.2:.8), y=view.h*.58, s=1, o=1-sm(.75,1,q); if(k==='up') y-=D*m; if(k==='down') y+=D*m; if(k==='side') x+=D*(m-.5)*(Math.floor(rt/1.5)%2?1:-1); if(k==='upHold'||k==='downHold'){ y+=(k==='upHold'?-D:D)*sm(.05,.3,q); s=1-sm(.3,.45,q)*.18; } if(k==='tap'){ const z=Math.abs(Math.sin(rt*9)); y-=z*16; s=1-.2*(1-z); o=.9; } if(k==='circle'||k==='arc'){ const a=(k==='arc'?-2.6+m*3.6:-1.57+m*6.283); x+=Math.cos(a)*D*.55; y+=Math.sin(a)*D*.55; } if(k==='back'){ y+=D*1.1*sm(.15,.6,q); s=.82; } if(k==='hold'){ y+=(1-sm(0,.15,q))*-14; s=1-sm(.08,.2,q)*.18; }
     const gh=$('ghost'); gh.style.opacity=o*.75; gh.style.transform=`translate(${x}px,${y}px) rotate(${side==='L'?18:-18}deg) scale(${s})`; }
-  return { learn, saved, village, urgent:()=>!!(ctx&&ctx[2]&&state==='play'), get last(){ return last||village(); }, get dead(){ return dead; }, get ctx(){ return ctx&&ctx[0]; },
-    setup(){ todo=PLAN[level].filter(k=>!known.has(k)); helpNow=ctx=dead=raid=null; helpWait=.8; helpT=tellT=raidT=hit=rideT=proneT=0; seen={}; prev={}; php=pg=100; gg=1; marks=[]; last=null; stage.classList.remove('dead'); $('gname').textContent=L_().name; $('flow').innerHTML='<b><i></i></b>'.repeat(TUNE.stacks); if(!$('kit').firstChild) $('kit').innerHTML=KIT.map(k=>`<i>${icon(k)}<u></u></i>`).join(''); sx=parseFloat(getComputedStyle($('safe')).paddingLeft)||0; },
+  return { learn, saved, weapon(){ const g=PLAN[Math.min(level,PLAN.length-1)], w=WPLAN[P.weapon]||[]; todo=[...g.filter(k=>k==='run'),...w,...g.filter(k=>k!=='run'&&(k!=='god'||P.can('god')))].filter(k=>!known.has(k)); helpNow=null; }, village, urgent:()=>!!(ctx&&ctx[2]&&state==='play'), get last(){ return last||village(); }, get dead(){ return dead; }, get ctx(){ return ctx&&ctx[0]; },
+    setup(){ this.weapon(); helpNow=ctx=dead=raid=null; helpWait=.8; helpT=tellT=raidT=hit=rideT=proneT=0; seen={}; prev={}; php=pg=100; gg=1; marks=[]; last=null; stage.classList.remove('dead'); $('gname').textContent=L_().name; $('flow').innerHTML='<b><i></i></b>'.repeat(TUNE.stacks); if(!$('kit').firstChild) $('kit').innerHTML=KIT.map(k=>`<i>${icon(k)}<u></u></i>`).join(''); sx=parseFloat(getComputedStyle($('safe')).paddingLeft)||0; },
     tick(dt){ if(state==='play') watch(dt); if(state!=='title'){ bars(dt); town(dt); } edge(); help(dt);
       if(state==='lost'&&dead){ dead.t+=dt; if(dead.t>5) UI.retry(); } },
     lose(why){ if(state!=='play') return; const v=village(); state='lost'; ct=0; slow(.2,1.5); input.clear(); tellT=0; ctx=null; hide(); show('hud',0); dead={t:0,why,town:/หมู่บ้าน/.test(why),go:false}; stage.classList.add('dead'); card(why,saved(v),`ยักษ์เหลือเลือด ${Math.ceil(clamp(G.hp/G.maxHp,0,1)*100)}%  แตะเพื่อสู้ใหม่`); SND.tone(150,38,2.2,.3); },
@@ -89,7 +100,7 @@ const UI=(()=>{
     /* เปิดด่าน: เห็นหมู่บ้านก่อน แล้วค่อยตัดไปที่ยักษ์ */
     introCam(dt){ const A=3, was=ct; ct+=dt; const s=G.s;
       if(ct<A&&World.total>0){ const k=ct/A, c=World.center, d=unit(flat(c).sub(G.pos),V(0,0,-1)), r=V(d.z,0,-d.x); cam3.shot(add(add(c,d,lerp(27,21,k)),r,lerp(13,8,k)).setY(lerp(5,9,sm(0,1,k))),add(c,UP,lerp(2,1+G.L.H*.12,k)).lerp(V(G.pos.x,G.L.H*.4,G.pos.z),.18*k),54,dt); return; }
-      if(World.total>0?was<A:was===0){ const L=L_(); card(L.name,`พลังของคุณ: ${L.power}`,L.how); SND.roar(.9); } if(!(World.total>0)&&ct<A) ct=A;
+      if(World.total>0?was<A:was===0){ const L=L_(); card(L.name,`อาวุธในมือ: ${Weapons.def[P.weapon].name}`,Weapons.def[P.weapon].how); SND.roar(.9); } if(!(World.total>0)&&ct<A) ct=A;
       const t=ct-A, k=sm(0,2.6,t); cam3.shot(add(add(P.pos,G.side,lerp(2.6,1,k)),V(0,lerp(.7,.9,k),lerp(-3.2,-5.5,k))),add(G.pos,UP,lerp(1.5,4.4,sm(.1,.8,k))*s),lerp(66,70,k),dt); cam3.from={p:cam.position.clone(),q:cam.quaternion.clone(),f:cam.fov,t:0}; if(t>3.6) play(); } };
 })();
 function updHelp(){} // รวมอยู่ใน UI.tick แล้ว
