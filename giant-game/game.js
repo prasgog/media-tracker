@@ -80,15 +80,15 @@ function paintSky([lo,hi]){ const a=new T.Color(lo),b=new T.Color(hi),p=skyGeo.a
     const o=mesh(new T.ConeGeometry(h*.9,h,5),mat(0x8a4d58),scene,false); o.position.set(Math.cos(a)*d,h/2-4,Math.sin(a)*d); o.rotation.y=rnd(3); } }
 
 /* ───────── 4 เอฟเฟกต์ ───────── */
-const FX=(()=>{ const N=220, im=new T.InstancedMesh(BOX,new T.MeshLambertMaterial({}),N), P=[], m=new T.Matrix4(), q=new T.Quaternion(), e=new T.Euler(), c=new T.Color();
-  im.frustumCulled=false; for(let i=0;i<N;i++){ P.push({l:0,p:V(),v:V(),s:0,g:1,m:1}); im.setColorAt(i,c.set(0xffffff)); im.setMatrixAt(i,m.makeScale(0,0,0)); } scene.add(im); let k=0;
+const FX=(()=>{ const N=220, im=new T.InstancedMesh(BOX,new T.MeshLambertMaterial({}),N), P=[], m=new T.Matrix4(), q=new T.Quaternion(), e=new T.Euler(), c=new T.Color(), sv=V();
+  im.frustumCulled=false; let live=0; for(let i=0;i<N;i++){ P.push({l:0,p:V(),v:V(),s:0,g:1,m:1}); im.setColorAt(i,c.set(0xffffff)); im.setMatrixAt(i,m.makeScale(0,0,0)); } scene.add(im); let k=0;
   const rings=Array.from({length:14},()=>{ const o=mesh(new T.RingGeometry(.86,1,40),glow(0xffffff,{transparent:true,depthWrite:false,side:T.DoubleSide}),scene,false); o.rotation.x=-Math.PI/2; o.visible=false; o.u={l:0}; return o; });
   const nums=Array.from({length:12},()=>{ const d=document.createElement('div'); d.className='num'; $('nums').append(d); return {d,l:0,p:V()}; }); let nk=0;
-  return { burst(pos,n,col,spd,size,g=1,life=.8){ for(let i=0;i<n;i++){ const o=P[k]; o.l=o.m=life*rnd(.6,1.3); o.p.copy(pos); o.v.set(rnd(-1,1),rnd(-.3,1.2),rnd(-1,1)).multiplyScalar(spd); o.s=size*rnd(.5,1.4); o.g=g; im.setColorAt(k,c.set(col)); k=(k+1)%N; } im.instanceColor.needsUpdate=true; },
+  return { burst(pos,n,col,spd,size,g=1,life=.8){ live=2; for(let i=0;i<n;i++){ const o=P[k]; o.l=o.m=life*rnd(.6,1.3); o.p.copy(pos); o.v.set(rnd(-1,1),rnd(-.3,1.2),rnd(-1,1)).multiplyScalar(spd); o.s=size*rnd(.5,1.4); o.g=g; im.setColorAt(k,c.set(col)); k=(k+1)%N; } im.instanceColor.needsUpdate=true; },
     ring(pos,r0,r1,life,col,warn){ const o=rings.find(r=>r.u.l<=0); if(!o) return; o.u={l:life,m:life,r0,r1,warn}; o.position.copy(pos).setY(.12); o.material.color.set(col); o.visible=true; },
     num(pos,txt,size,col){ const o=nums[nk=(nk+1)%nums.length]; o.l=.9; o.p.copy(pos); o.d.textContent=txt; o.d.style.color=col; o.d.style.fontSize=size+'px'; },
-    update(dt,rdt){ P.forEach((o,i)=>{ if(o.l<=0) return; o.l-=dt; o.v.y-=16*o.g*dt; o.v.multiplyScalar(1-1.2*dt); o.p.addScaledVector(o.v,dt); if(o.p.y<.05){o.p.y=.05;o.v.y*=-.3;}
-        const s=o.l>0?o.s*Math.min(1,o.l/o.m*2):0; im.setMatrixAt(i,m.compose(o.p,q.setFromEuler(e.set(o.l*5+i,o.l*3,0)),V(s,s,s))); }); im.instanceMatrix.needsUpdate=true;
+    update(dt,rdt){ im.visible=live>0; if(live>0){ live--; P.forEach((o,i)=>{ if(o.l<=0) return; live=2; o.l-=dt; o.v.y-=16*o.g*dt; o.v.multiplyScalar(1-1.2*dt); o.p.addScaledVector(o.v,dt); if(o.p.y<.05){o.p.y=.05;o.v.y*=-.3;}
+        const s=o.l>0?o.s*Math.min(1,o.l/o.m*2):0; im.setMatrixAt(i,m.compose(o.p,q.setFromEuler(e.set(o.l*5+i,o.l*3,0)),sv.set(s,s,s))); }); im.instanceMatrix.needsUpdate=true; }
       rings.forEach(o=>{ const u=o.u; if(u.l<=0) return; u.l-=dt; const k=1-Math.max(0,u.l)/u.m; o.scale.setScalar(lerp(u.r0,u.r1,u.warn?k:Math.sqrt(k))); o.material.opacity=u.warn?.4+.5*Math.abs(Math.sin(k*18)):1-k; if(u.l<=0)o.visible=false; });
       nums.forEach(o=>{ if(o.l<=0) return; o.l-=rdt; o.p.y+=rdt*1.5; const s=o.p.clone().project(cam); o.d.style.opacity=o.l>0&&s.z<1?Math.min(1,o.l*3):0; o.d.style.transform=`translate(${(s.x*.5+.5)*view.w}px,${(-s.y*.5+.5)*view.h}px) translate(-50%,-50%) scale(${1+Math.max(0,o.l-.7)*3})`; }); } }; })();
 /* แถบผ้า: ใช้ทั้งผ้าพันคอและรอยฟัน */
@@ -103,14 +103,15 @@ const SND=(()=>{ let ac,nb; return { on(){ try{ if(!ac){ ac=new (window.AudioCon
   hit(v=1){ this.noise(3500,200,.18,.4*v); this.tone(240,50,.25,.4*v,'square'); }, roar(v=1){ this.tone(85,38,1.3,.35*v,'sawtooth'); this.noise(500,120,1.2,.3*v); }, zip(){ this.tone(420,1500,.14,.08,'triangle'); }, ding(){ this.tone(660,990,.22,.12,'triangle'); } }; })();
 
 /* ───────── 5 พื้นผิวที่วิ่งไต่ได้: แคปซูลปลายสอบ ใช้ทั้งกระดูกยักษ์และเสาหิน ───────── */
+const plH=V();
 class Surf { constructor(ra,rb,giant){ Object.assign(this,{ra,rb,giant,a:V(),b:V(),x:V(1,0,0),y:V(0,1,0),z:V(0,0,1),len:1,pa:V(),vel:V()}); }
   place(a,b,hint,dt=0,free=false){ if(dt>0) this.vel.copy(a).sub(this.a).multiplyScalar(1/dt).clampLength(0,40); this.a.copy(a); this.b.copy(b); this.len=a.distanceTo(b); this.y.copy(b).sub(a).normalize();
     // แขนขาใช้แกนเดิมหมุนตาม จะได้ไม่พลิกกระตุกตอนชี้ไปข้างหน้า
-    const h=free&&dt>0?add(this.z,hint,.08*(1-Math.abs(hint.dot(this.y)))):hint.clone(); this.z.copy(unit(reject(h,this.y),this.z)); this.x.crossVectors(this.y,this.z); }
-  local(p){ const d=p.clone().sub(this.a); return V(d.dot(this.x),d.dot(this.y),d.dot(this.z)); }
+    const h=plH; if(free&&dt>0) h.copy(this.z).addScaledVector(hint,.08*(1-Math.abs(hint.dot(this.y)))); else h.copy(hint); h.addScaledVector(this.y,-h.dot(this.y)); if(h.lengthSq()>1e-8) this.z.copy(h).normalize(); this.x.crossVectors(this.y,this.z); }
+  local(p){ const d=V().subVectors(p,this.a); return d.set(d.dot(this.x),d.dot(this.y),d.dot(this.z)); }
   world(l){ return this.a.clone().addScaledVector(this.x,l.x).addScaledVector(this.y,l.y).addScaledVector(this.z,l.z); }
   dist(p,n){ const t=clamp(((p.x-this.a.x)*this.y.x+(p.y-this.a.y)*this.y.y+(p.z-this.a.z)*this.y.z)/this.len,0,1), k=t*this.len;
-    const dx=p.x-this.a.x-this.y.x*k, dy=p.y-this.a.y-this.y.y*k, dz=p.z-this.a.z-this.y.z*k, l=Math.hypot(dx,dy,dz)||1e-4; if(n) n.set(dx/l,dy/l,dz/l); return l-lerp(this.ra,this.rb,t); }
+    const dx=p.x-this.a.x-this.y.x*k, dy=p.y-this.a.y-this.y.y*k, dz=p.z-this.a.z-this.y.z*k, l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-4; if(n) n.set(dx/l,dy/l,dz/l); return l-this.ra-(this.rb-this.ra)*t; }
   point(t,toward){ const c=this.a.clone().lerp(this.b,t); return add(c,unit(reject(toward.clone().sub(c),this.y),this.z),lerp(this.ra,this.rb,t)); }
   apply(o){ o.matrix.makeBasis(this.x,this.y,this.z).setPosition(this.a); o.matrixWorldNeedsUpdate=true; } }
 const capsuleGeo=(ra,rb,len,seg=9)=>{ const p=[]; for(let i=0;i<=4;i++){ const a=i/4*Math.PI/2; p.push(new T.Vector2(Math.sin(a)*ra+.001,-Math.cos(a)*ra)); } for(let i=0;i<=4;i++){ const a=i/4*Math.PI/2; p.push(new T.Vector2(Math.cos(a)*rb+.001,len+Math.sin(a)*rb)); } return new T.LatheGeometry(p,seg); };
@@ -118,7 +119,8 @@ const pillars=[]; { const m=mat(0xe2cdb4); for(let i=0;i<15;i++){ const a=i/15*6
     s.place(V(Math.cos(a)*d,-1,Math.sin(a)*d),V(Math.cos(a)*d+rnd(-3,3),h,Math.sin(a)*d+rnd(-3,3)),V(0,0,1)); const o=mesh(capsuleGeo(r*1.2,r,s.len,7),m); o.matrixAutoUpdate=false; s.apply(o); pillars.push(s); } }
 let surfs=[];
 function nearest(p,only){ let best=null,bd=1e9; for(const s of surfs){ if(only&&!only(s)) continue; const d=s.dist(p); if(d<bd){bd=d;best=s;} } return {s:best,d:bd}; }
-function normalAt(p){ const n=V(),t=V(); let m=1e9; const ds=surfs.map(s=>{ const d=s.dist(p); m=Math.min(m,d); return d; }); surfs.forEach((s,i)=>{ if(ds[i]-m<1.4){ s.dist(p,t); n.addScaledVector(t,Math.exp((m-ds[i])*4)); } }); return unit(n,UP); }
+const nDs=[], nT=V(); // ที่พักค่าชั่วคราว เรียกทุกก้าวจะได้ไม่สร้างขยะ
+function normalAt(p){ const n=V(), c=surfs.length; let m=1e9; for(let i=0;i<c;i++){ const d=nDs[i]=surfs[i].dist(p); if(d<m) m=d; } for(let i=0;i<c;i++) if(nDs[i]-m<1.4){ surfs[i].dist(p,nT); n.addScaledVector(nT,Math.exp((m-nDs[i])*4)); } return unit(n,UP); }
 
 /* ───────── 6 ยักษ์ ───────── */
 let G=null;
@@ -404,14 +406,30 @@ function cutscene(dt,rdt){ const s=G.s,f=G.f,r=G.side,w=G.weak[4]; ct+=rdt;
 const save=()=>{ try{ localStorage.setItem('giant-level',level); }catch{} };
 
 /* ───────── 11 ลูปหลัก ───────── */
-let lastT=0, slowF=0, frames=0;
+let lastT=0, frames=0;
 function hud(){ $('hp').firstChild.style.transform=`scaleX(${G.final?0:G.hp/G.maxHp})`; const u=100/TUNE.stacks; [...$('flow').children].forEach((b,i)=>b.firstChild.style.transform=`scaleX(${clamp((P.flow-i*u)/u,0,1)})`); $('flow').className=P.stacks>=TUNE.stacks?'full':''; [...$('traps').children].forEach((e,i)=>e.className=i<P.trapN?'':'off'); $('hurt').style.opacity=state==='title'||state==='cut'?0:clamp((100-P.hp)/85,0,1); const w=+$('white').style.opacity; if(w>0) $('white').style.opacity=Math.max(0,w-.06); }
+/* เลื่อนกล้องเงาทีละช่องพิกเซลพอดี ขอบเงาจะได้ไม่คลานตอนวิ่ง */
+const shC=V(), shX=V().crossVectors(UP,SUN).normalize(), shY=V().crossVectors(SUN,shX);
+function shSnap(c,R){ const sc=sun.shadow.camera, w=2*(Math.abs(sc.right-R)>4?R:sc.right)/sun.shadow.mapSize.x, x=c.dot(shX), y=c.dot(shY); c.addScaledVector(shX,Math.round(x/w)*w-x).addScaledVector(shY,Math.round(y/w)*w-y); }
 function sim(rdt){ rt+=rdt; input.tick(); if(slowT>0) slowT-=rdt; const total=rdt*timeScaleNow(), n=Math.max(1,Math.ceil(total*90)), dt=total/n;
   for(let i=0;i<n;i++){ time+=dt; if(state==='play'||state==='lost') P.update(dt); G.update(dt,state==='play'); if(P.mode==='body') P.pos.copy(P.surf.world(P.l)); updTraps(dt); if(state==='play'&&level===4&&P.charging&&P.mode!=='ground') P.gain(-16*dt); if(state!=='play'&&state!=='lost'&&state!=='cut') P.speed=0; P.animate(dt); }
   if(state==='play'||state==='lost') cam3.follow(rdt); else if(state==='cut'||state==='wait') cutscene(total,rdt); else if(state==='title'){ const a=rt*.12+2.6, s=G.s; cam3.shot(add(G.pos,V(Math.sin(a)*8.5*s,1.4*s,Math.cos(a)*8.5*s)),add(G.pos,UP,4.8*s),50,rdt); } else if(state==='intro'){ ct+=rdt; const k=sm(0,3.4,ct), s=G.s; cam3.shot(add(add(P.pos,G.side,lerp(2.6,1,k)),V(0,lerp(.7,2,k),lerp(-3.2,-5.5,k))),add(G.pos,UP,lerp(1.5,6.5,sm(.1,.8,k))*s),lerp(66,56,k),rdt); if(ct>4.6) play(); }
-  FX.update(total,rdt); wind(rdt); updHelp(rdt); hud(); const c=flat(P.pos).lerp(G.pos,.5), R=clamp(L_().H*1.25+P.pos.distanceTo(G.pos)*.5,28,95), sc=sun.shadow.camera; sun.target.position.copy(c); sun.position.copy(c).addScaledVector(SUN,140); if(Math.abs(sc.right-R)>4){ sc.left=sc.bottom=-R; sc.right=sc.top=R; sc.near=10; sc.far=320; sc.updateProjectionMatrix(); } sky.position.copy(cam.position).setY(0); }
-function loop(t){ requestAnimationFrame(loop); const raw=(t-lastT)/1000; lastT=t; if(document.hidden||paused) return; sim(clamp(raw,.001,.05)); ren.render(scene,cam); frames++; // เครื่องช้า ลดความคมภาพเองทีละขั้น
-  if(frames>60){ slowF=lerp(slowF,raw>.024&&raw<.5?1:0,.02); if(slowF>.6&&cap>.8){ cap-=.25; slowF=0; resize(); } } }
+  FX.update(total,rdt); wind(rdt); updHelp(rdt); hud(); const c=shC.copy(P.pos).setY(0).lerp(G.pos,.5), R=clamp(L_().H*1.25+P.pos.distanceTo(G.pos)*.5,28,95), sc=sun.shadow.camera; shSnap(c,R); sun.target.position.copy(c); sun.position.copy(c).addScaledVector(SUN,140); if(Math.abs(sc.right-R)>4){ sc.left=sc.bottom=-R; sc.right=sc.top=R; sc.near=10; sc.far=320; sc.updateProjectionMatrix(); } sky.position.copy(cam.position).setY(0); }
+function loop(t){ requestAnimationFrame(loop); const raw=(t-lastT)/1000; lastT=t; if(document.hidden||paused||lost){ q.reset(); return; }
+  quality(raw); sim(clamp(raw,.001,.05)); if(half) ren.shadowMap.needsUpdate=!(frames&1); ren.render(scene,cam); frames++; }
+/* ปรับความคมภาพเอง: ดูเฉลี่ยทีละวินาที ช้าสองวินาทีติด=ลด ลื่นนาน=ลองเพิ่มกลับ
+   ถ้าลดจนสุดแล้วไม่เร็วขึ้น (เช่น โหมดประหยัดแบต iPhone ล็อก 30 ภาพ) คืนความคมเดิมแล้วเลิกปรับ */
+const q={ t:0,n:0,bad:0,good:0,wait:15,top:0,topMs:0,raised:false,off:false, reset(){ this.t=this.n=this.bad=0; } }; let half=false;
+function setCap(v){ cap=v; q.reset(); q.good=0; half=cap<=1&&cap<q.top; ren.shadowMap.autoUpdate=!half; resize(); }
+function quality(raw){ if(q.off) return; if(raw>.25){ q.reset(); return; } q.t+=raw; q.n++; if(q.t<1) return; const ms=q.t/q.n*1000; q.t=q.n=0;
+  if(!q.top) q.top=cap=Math.min(devicePixelRatio||1,cap);
+  if(ms>19.5){ q.good=0; if(++q.bad<2) return; if(cap>=q.top) q.topMs=ms; if(q.raised){ q.wait*=3; q.raised=false; } // เพิ่มแล้วไม่ไหว รอนานขึ้นก่อนลองใหม่
+    if(cap>.75) setCap(Math.max(.75,cap-(ms>36?.5:.25))); else if(ms>q.topMs*.92){ setCap(q.top); q.off=true; } }
+  else { q.bad=0; if(++q.good>=q.wait&&cap<q.top){ setCap(Math.min(q.top,cap+.25)); q.raised=true; } else if(q.good>=3) q.raised=false; } }
+/* การ์ดจอหลุด (iPhone ชอบเป็นตอนสลับแอป): หยุดเกมรอ three สร้างใหม่ ถ้าไม่กลับมาใน 4 วิ เปิดหน้าใหม่ที่ด่านเดิม */
+let lost=false, lostT=0; const lostWait=()=>{ clearTimeout(lostT); if(lost&&!document.hidden) lostT=setTimeout(()=>{ if(lost&&!document.hidden) location.reload(); },4000); };
+$('c').addEventListener('webglcontextlost',e=>{ e.preventDefault(); lost=true; input.clear(); lostWait(); }); $('c').addEventListener('webglcontextrestored',()=>{ lost=false; clearTimeout(lostT); ren.shadowMap.needsUpdate=true; });
+addEventListener('visibilitychange',lostWait);
 let paused=false; addEventListener('visibilitychange',()=>input.clear()); addEventListener('blur',()=>input.clear());
 function boot(d){ let n=d&&d.level; if(n===undefined) try{ n=+localStorage.getItem('giant-level')||0; }catch{} resize(); setup(clamp(n|0,0,LEVELS.length-1)); toTitle(); $('load').remove(); requestAnimationFrame(loop); }
 window.GAME={ get P(){return P;}, get G(){return G;}, get state(){return state;}, get level(){return level;}, get cut(){return cutN;}, get todo(){return todo;}, cam3, input, setup, play, win, sim, traps:()=>traps, pause(v){paused=v;}, render(){ ren.render(scene,cam); } }; // ไว้ทดสอบ
