@@ -2,7 +2,7 @@ const base=()=>(location.protocol==='https:'?'wss://':'ws://')+location.host,cal
 // ล็อบบี้ (ต่อใหม่เองเมื่อหลุด) · เรียก free() เมื่อกลับจากแข่ง
 export class Lobby{
  constructor(name,h={}){this.name=name;this.h=h;this.id=null;this.n=0;this.open()}
- open(){const w=this.w=new WebSocket(base()+'/ws?name='+encodeURIComponent(this.name));let seen=Date.now();
+ open(){let w;try{w=this.w=new WebSocket(base()+'/ws?name='+encodeURIComponent(this.name))}catch{this.w={readyState:3,close(){}};return}let seen=Date.now();
   w.onopen=()=>{this.n=0;call(this.h,'onState',true);this.p=setInterval(()=>{if(Date.now()-seen>35000)return w.close();w.send('ping')},12000)};
   w.onmessage=e=>{seen=Date.now();if(e.data==='pong')return;const d=JSON.parse(e.data),h=this.h;if(d.t==='me')this.id=d.id;else if(d.t==='list')call(h,'onList',d.u.filter(x=>x.id!==this.id));else if(d.t==='invite')call(h,'onInvite',{id:d.id,name:d.name});else if(d.t==='declined')call(h,'onDeclined');else if(d.t==='match')call(h,'onMatch',{room:d.room,role:d.role,foe:d.foe})};
   w.onclose=()=>{clearInterval(this.p);if(this.dead)return;call(this.h,'onState',false);this.r=setTimeout(()=>this.open(),Math.min(8000,500*2**this.n++))}}
