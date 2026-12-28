@@ -10,29 +10,29 @@ const T = THREE;
    power/how = ข้อความเปิดศึก  drop=ของที่ได้เมื่อชนะ (อาวุธ web|axe|blades|wings หรือของ flask|stake|trap) ข้อความ power ของแถวถัดไปต้องตรงกัน
    run/body/dmg/traps = ค่ากลางของผู้เล่น อาวุธไปคูณต่อเอง */
 const LEVELS = [
-  { name:'หมูป่าเขี้ยวตอ', beast:'boar', H:14, hp:2700, skin:0x9a6248, plate:0x3a2420, sky:[0xf6b48a,0xd96a5a], ground:0xa8694c, tempo:.9, forbid:['belly'], drop:'web',
+  { name:'หมูป่าเขี้ยวตอ', beast:'boar', H:14, hp:2700, skin:0x8a3a2c, plate:0x3a2420, sky:[0xf6b48a,0xd98a6a], ground:0xc49a6c, tempo:.9, forbid:['belly'], drop:'web',
     story:'มันขวิดหมู่บ้านทุกคืน', power:'พลังดิบ', how:'ล่อให้พุ่งชนเสา เขี้ยวจะติด แล้วรีบฟัน', run:11, body:8, dmg:1.3, traps:4 },
-  { name:'ลิงขโมยฟ้า', beast:'monkey', H:17, hp:3200, skin:0xa8632f, plate:0x5a2f1c, sky:[0xf3cf8e,0xc97b4a], ground:0x9c7a4d, tempo:1, forbid:['tail'], drop:'axe',
+  { name:'ลิงขโมยฟ้า', beast:'monkey', H:17, hp:3200, skin:0xb04a18, plate:0x4a2418, sky:[0xf3cf8e,0x9a6a8a], ground:0xa89a68, tempo:1, forbid:['tail'], drop:'axe',
     story:'ของในบ้านหายหมด มันเก็บไว้บนเสา', power:'ใยโหน', how:'มันชอบทำตามเรา กลิ้งล่อสามที มันจะเวียนหัว', run:11.5, body:9, dmg:1.4, traps:4 },
-  { name:'โคถอนเสา', beast:'ox', H:20, hp:3700, skin:0xcfae86, plate:0x6a4630, sky:[0xf7c9a0,0xb5524a], ground:0x9a6a4c, tempo:.95, forbid:['back'], drop:'blades',
+  { name:'โคถอนเสา', beast:'ox', H:20, hp:3700, skin:0xe2cfa6, plate:0x6a4630, sky:[0xf0a070,0xa84a48], ground:0x8a5240, tempo:.95, forbid:['back'], drop:'blades',
     story:'เสาหินหายไปทีละต้น', power:'ขวาน', how:'มันถือเสาอยู่ ให้เข้าไปชิดตัว ฟันศอกให้มันทำหล่น', run:12, body:10, dmg:1.5, traps:5 },
-  { name:'ช้างกลืนลม', beast:'elephant', H:25, hp:4200, skin:0x7c8088, plate:0xc79a3a, sky:[0xe8d2b0,0x8f7a86], ground:0x9b8068, tempo:.9, forbid:['belly','brow'], drop:'wings',
+  { name:'ช้างกลืนลม', beast:'elephant', H:25, hp:4200, skin:0x64505e, plate:0xc79a3a, sky:[0xe8d2b0,0xb08a80], ground:0xbfa078, tempo:.9, forbid:['belly','brow'], drop:'wings',
     story:'ลมหายใจมันดูดหลังคาไปทั้งแถบ', power:'ดาบคู่', how:'มันดูด ให้หมอบ คลื่นพื้นมา ให้กระโดด', run:12, body:11, dmg:1.6, traps:5 },
-  { name:'ควายไฟขี้โมโห', beast:'buffalo', el:'fire', H:23, hp:4600, skin:0x4c4858, plate:0x9a8a74, sky:[0xffa060,0x6a2430], ground:0x7a4438, tempo:1.05, forbid:['brow','back'], drop:'flask',
+  { name:'ควายไฟขี้โมโห', beast:'buffalo', el:'fire', H:23, hp:4600, skin:0x36242e, plate:0x9a8a74, sky:[0xffa060,0x8a2c30], ground:0x9a5a44, tempo:1.05, forbid:['brow','back'], drop:'flask',
     story:'ใครมองหน้ามัน บ้านคนนั้นไหม้', power:'ปีก', how:'อย่าตีรัว มันโกรธง่าย รอให้มันหอบแล้วค่อยรุม', run:12.5, body:12, dmg:1.7, traps:5 },
-  { name:'สองพี่น้องหมูโค', beast:'boar', beast2:'ox', pack:'brothers', H:20, hp:3100, skin:0x8a5a48, plate:0x2e2a34, sky:[0xf29a9a,0x8f3f63], ground:0x8a4f55, tempo:1, forbid:['belly'], drop:'stake',
+  { name:'สองพี่น้องหมูโค', beast:'boar', beast2:'ox', pack:'brothers', H:20, hp:3100, skin:0x742636, plate:0x2e2a34, sky:[0xf2a89a,0xa8587a], ground:0xb88478, tempo:1, forbid:['belly'], drop:'stake',
     story:'พี่พุ่ง น้องทุบ มาด้วยกันเสมอ', power:'ยาเพิ่ม', how:'ล่อพี่ให้พุ่งชนน้อง', run:12.5, body:12, dmg:1.8, traps:6 },
-  { name:'แรดเกราะลาวา', beast:'rhino', el:'lava', H:29, hp:4900, skin:0x78808e, plate:0x9aa0a8, sky:[0xff8f5b,0x4a1a2a], ground:0x4e3638, tempo:1, forbid:['shoulder'], drop:'web',
+  { name:'แรดเกราะลาวา', beast:'rhino', el:'lava', H:29, hp:4900, skin:0x94867a, plate:0xc8b49a, sky:[0xff8f5b,0x4a1a2a], ground:0x4e3638, tempo:1, forbid:['shoulder'], drop:'web',
     story:'มันเดินผ่านที่ไหน พื้นแตกเป็นไฟ', power:'หมุดเพิ่ม', how:'เกราะฟันไม่เข้า ล่อให้ชนเสาจนเกราะแตก', run:13, body:14, dmg:1.9, traps:6 },
-  { name:'ลิงร้อยเงา', beast:'monkey', pack:'mirage', ray:1, H:24, hp:5200, skin:0x5a4a7a, plate:0xd8c890, sky:[0xb9a0d8,0x3a2a5a], ground:0x6a5570, tempo:1.1, forbid:['tail','belly'], drop:'stake',
+  { name:'ลิงร้อยเงา', beast:'monkey', pack:'mirage', ray:1, H:24, hp:5200, skin:0x6a2462, plate:0xd8c890, sky:[0xc4aadc,0x5a4a86], ground:0x94849c, tempo:1.1, forbid:['tail','belly'], drop:'stake',
     story:'เห็นห้าตัว จริงตัวเดียว', power:'ใยเพิ่ม', how:'ตัวจริงมีเงาและเท้าทำฝุ่นฟุ้ง', run:13, body:14, dmg:2, traps:6 },
-  { name:'โคหมอกขาว', beast:'ox', pack:'fog', ray:2, H:32, hp:6100, skin:0xd8d4cc, plate:0x5a6470, sky:[0xd8dde0,0x8a949c], ground:0x87827c, tempo:1, forbid:['back','knee'], drop:'flask',
+  { name:'โคหมอกขาว', beast:'ox', pack:'fog', ray:2, H:32, hp:6100, skin:0xece2cc, plate:0x5a5048, sky:[0xb4b8bc,0x7a828c], ground:0x6c6662, tempo:1, forbid:['back','knee'], drop:'flask',
     story:'ได้ยินเสียงฝีเท้า แต่มองไม่เห็น', power:'หมุดเพิ่ม', how:'มองหาตาแดงในหมอก แล้วฟังเสียงเท้า', run:13.5, body:16, dmg:2.1, traps:7 },
-  { name:'แรดฝาแฝด', beast:'rhino', pack:'twins', H:27, hp:4000, skin:0x6a5a52, plate:0xc8b08a, sky:[0xf0c890,0xa05a48], ground:0x8d6a4e, tempo:1.1, forbid:['shoulder','brow'], drop:'trap',
+  { name:'แรดฝาแฝด', beast:'rhino', pack:'twins', H:27, hp:4000, skin:0x5c3626, plate:0xc8b08a, sky:[0xf0c890,0xb8785a], ground:0xb8905e, tempo:1.1, forbid:['shoulder','brow'], drop:'trap',
     story:'ตัวหนึ่งเจ็บ อีกตัวโกรธแทน', power:'ยาเพิ่ม', how:'ล้มให้ใกล้กัน ไม่งั้นอีกตัวจะปลุก', run:13.5, body:16, dmg:2.2, traps:7 },
-  { name:'หมูระเบิดแยกร่าง', beast:'boar', el:'bomb', pack:'split', H:34, hp:6200, skin:0x6e5a3a, plate:0x3c4a2a, sky:[0xd8d070,0x5a5a2a], ground:0x76683e, tempo:1.1, forbid:['belly','knee'], drop:'web',
+  { name:'หมูระเบิดแยกร่าง', beast:'boar', el:'bomb', pack:'split', H:34, hp:6200, skin:0x44461a, plate:0x2c341c, sky:[0xd8d070,0x9a8a4a], ground:0xaa9a5a, tempo:1.1, forbid:['belly','knee'], drop:'web',
     story:'ยิ่งผ่า ยิ่งมีหลายตัว', power:'กับดักเพิ่ม', how:'มันพองตัวเมื่อไร ฟันถุงเหลืองให้แตก หรือวิ่งหนีให้ไกล', run:14, body:18, dmg:2.3, traps:7 },
-  { name:'พญาควายโลกันตร์', beast:'buffalo', el:'lava', ray:2, H:48, hp:9400, skin:0x43344c, plate:0xf0b040, sky:[0xff7a4b,0x3a0f2a], ground:0x4a2a34, tempo:1.15, forbid:['brow','back'], drop:null,
+  { name:'พญาควายโลกันตร์', beast:'buffalo', el:'lava', ray:2, H:48, hp:9400, skin:0x26182c, plate:0xf0b040, sky:[0xff7a4b,0x741e40], ground:0x84464c, tempo:1.15, forbid:['brow','back'], drop:null,
     story:'เจ้าของสัตว์ทั้งหมด โกรธที่สุดในโลก', power:'ใยเพิ่ม', how:'รอให้มันโกรธจนหมดแรง แล้วเอาคืนให้หมด', run:15, body:22, dmg:2.6, traps:8 },
 ];
 const TUNE = {
@@ -208,13 +208,15 @@ function addTrap(p,surf,n){ const o=mesh(surf?bombGeo:trapGeo,glow(surf?0xff5a2a
 function updTraps(dt){ for(const t of traps){ t.grow=Math.min(1,t.grow+dt*5); if(t.used) t.life-=dt*(t.fly?1:4); if(t.bone&&!t.fly) t.p.copy(t.bone.world(t.l)); if(t.stake) continue; t.o.position.copy(t.p).y+=t.bone?0:.25; t.o.rotation.y+=dt*2; const e=t.grow*(1+.4*Math.sin(t.grow*Math.PI)); t.o.scale.setScalar(Math.max(.001,e*(t.bone?1.2+.15*Math.sin(time*12):1.5)*clamp(t.life,0,1))); if(t.used) t.o.scale.y*=1+2.2*t.life; } traps=traps.filter(t=>{ if(t.life<=0) scene.remove(t.o); return t.life>0; }); }
 
 /* ───────── 7 ผู้เล่น ───────── */
+/* สีประจำตัวเรา: ฟ้าสด ขาว กรมท่า ห้ามใช้ฟ้ากับยักษ์หรือพื้นใน LEVELS (emissive = สว่างขั้นต่ำ ย้อนแสงก็ยังเห็น) */
+const HERO={ main:0x14b8ff, light:0xf4fcff, dark:0x16245c, scarf:0x4cf0ff, line:0xffffff };
 const lowQ=new T.Quaternion();
 class Player {
-  constructor(){ this.g=new T.Group(); this.g.matrixAutoUpdate=false; scene.add(this.g); const cloth=mat(0xf3ead8), skin=mat(0xc98a62), dark=mat(0x2c2030), teal=mat(0x18b7a6);
+  constructor(){ this.g=new T.Group(); this.g.matrixAutoUpdate=false; scene.add(this.g); const cloth=mat(HERO.main,{emissive:0x07568c}), skin=mat(0xc98a62), dark=mat(HERO.dark,{emissive:0x070d2a}), teal=mat(HERO.light,{emissive:0x5a626c});
     const b=(m,x,y,z)=>{ const o=mesh(BOX,m,this.g); o.scale.set(x,y,z); o.frustumCulled=false; return o; };
     this.m={ torso:b(cloth,.42,.6,.26), hips:b(dark,.34,.22,.24), head:b(skin,.27,.3,.28), hair:b(dark,.31,.17,.32), eyes:b(dark,.19,.045,.03), arm:[0,1].map(()=>[b(cloth,.13,1,.13),b(skin,.11,1,.11)]), leg:[0,1].map(()=>[b(dark,.17,1,.17),b(teal,.15,1,.15)]), foot:[0,1].map(()=>b(dark,.15,.1,.28)) };
     this.axe=new T.Group(); this.g.add(this.axe); const h=mesh(BOX,mat(0x6a4630),this.axe); h.scale.set(.06,1.15,.06); h.position.y=.35; this.blade=mesh(BOX,mat(0xdfe6ea,{emissive:0x000000}),this.axe); this.blade.scale.set(.07,.4,.42); this.blade.position.set(0,.78,.2);
-    this.scarf=Array.from({length:9},()=>({p:V(),o:V()})); this.scarfR=new Ribbon(9,0x25e6cf); this.trail=Array.from({length:14},()=>[V(),V(),0]); this.trailR=new Ribbon(27,0xffffff,.55);
+    this.scarf=Array.from({length:9},()=>({p:V(),o:V()})); this.scarfR=new Ribbon(9,HERO.scarf); this.trail=Array.from({length:14},()=>[V(),V(),0]); this.trailR=new Ribbon(27,0xffffff,.55);
     this.rope=[0,1].map(()=>{ const o=mesh(new T.CylinderGeometry(1,1,1,5),glow(0xffffff),scene,false); o.visible=false; return o; });
     this.sp={ hipY:new Spring1(.95), lean:new Spring1(), roll:new Spring1(), tw:new Spring1(), feet:[new Spring(V(-.13,0,0)),new Spring(V(.13,0,0))], hands:[new Spring(V(-.4,.9,0)),new Spring(V(.4,.9,0))], axe:new Spring(V(0,1,.3)), bl:new Spring(V(0,0,1)), hw:new Spring1(), hx:new Spring1(), hz:new Spring1(), ly:new Spring1(), lp:new Spring1() };
     this.flask=new T.Group(); this.g.add(this.flask); { const f=mesh(BOX,glow(0xff7a3a),this.flask,false); f.scale.set(.12,.16,.12); const n=mesh(BOX,mat(0xe8dcc0),this.flask,false); n.scale.set(.055,.09,.055); n.position.y=.12; this.flask.visible=false; }
