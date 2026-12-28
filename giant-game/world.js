@@ -159,7 +159,7 @@ const World=(()=>{
   let bodyT=0;
   /* เท้าและตัวยักษ์ เดินชนอะไรก็พัง */
   const trample=dt=>{ if(G.dead) return; const s=G.s; for(const ft of G.feet){ if(ft.p.y>.7*s) continue; for(const f of folk) if(!f.dead&&f.st!=='fly'&&(f.x-ft.p.x)**2+(f.z-ft.p.z)**2<(.55*s)**2) fling(f,ft.p.x,ft.p.z,s*1.2,true); if(ft.t<1) continue; for(const h of houses) if(h.alive&&time-h.lt>.8&&h.pos.distanceTo(flat(ft.p))<2.4*h.s+.4*s){ h.lt=time; hitHouse(h,45,unit(flat(h.pos.clone().sub(ft.p)))); } }
-    if((bodyT-=dt)>0) return; bodyT=.15; for(const p of [...pillars]) if(time-p.lt>.7&&Math.hypot(p.a.x-G.pos.x,p.a.z-G.pos.z)<.95*s+p.ra){ p.lt=time; hitPillar(p,45,p.a.clone().sub(G.pos)); } };
+    if((bodyT-=dt)>0||G.pos.y>s) return; bodyT=.15; for(const p of [...pillars]) if(time-p.lt>.7&&Math.hypot(p.a.x-G.pos.x,p.a.z-G.pos.z)<.95*s+p.ra){ p.lt=time; hitPillar(p,45,p.a.clone().sub(G.pos)); } };
 
   /* ตกใกล้ยอดเสา: ช่วยประคองให้ลงกลางยอด เว้นแต่นิ้วดันหนีชัดๆ */
   const landHelp=dt=>{ for(const p of pillars){ const y=P.pos.y-p.top.y, dx=P.pos.x-p.top.x, dz=P.pos.z-p.top.z, l=Math.hypot(dx,dz); if(y<-.2||y>9||l>p.rb+1.8) continue; const st=input.stick, {f,r}=P.camDir(), out=l>.1?((f.x*st.y+r.x*st.x)*dx+(f.z*st.y+r.z*st.x)*dz)/l:0; if(out>.55) return; const v=-P.vel.y, t=Math.max(.12,(Math.sqrt(v*v+52*Math.max(0,y))-v)/26), k=l>p.rb*.55?p.rb*.55/l:1, e=damp(11,dt); P.vel.x+=((dx*k-dx)/t-P.vel.x)*e; P.vel.z+=((dz*k-dz)/t-P.vel.z)*e; return; } };

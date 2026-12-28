@@ -51,7 +51,7 @@ const UI=(()=>{
     css($('folk'),'display',v.pplAll?'':'none'); txt($('folk').lastChild,v.ppl);
     const k=kit(); [...$('kit').children].forEach((e,i)=>{ const n=k[KIT[i]]; css(e,'display',n===undefined?'none':''); txt(e.lastChild,n||0); cls(e,n>0?'':'off'); }); }
   /* ลูกศรชี้ของสำคัญที่อยู่นอกจอ */
-  const arrows=[], cv=V(), CALM=/^(idle|hop|fake|pound|hold|walk|run|turn|kneel|dead|sleep|heal|wake|recover|rest|flee|toCave|stun|pinned|pin)$/;
+  const arrows=[], cv=V(), CALM=/^(idle|hop|fake|pound|hold|walk|run|turn|kneel|dead|sleep|heal|wake|recover|rest|stuck|tired|dizzy|wallow|fetch|flee|toCave|stun|pinned|pin)$/;
   function off(p){ cv.copy(p).applyMatrix4(cam.matrixWorldInverse); const t=Math.tan(cam.fov*Math.PI/360), z=-cv.z, x=cv.x/(t*cam.aspect), y=cv.y/t; return z>.1&&Math.abs(x)<z*.96&&Math.abs(y)<z*.94?null:[x*view.w,y*view.h]; }
   function point(list){ const W=view.w,H=view.h, l=46+sx, r=W-46-sx, t=H*.36, b=H-92, cx=W/2, cy=(t+b)/2, used=[];
     while(arrows.length<list.length){ const e=document.createElement('div'); e.innerHTML='<b></b><span></span>'; $('edge').append(e); arrows.push(e); }
@@ -78,7 +78,7 @@ const UI=(()=>{
     let x=view.w*(side==='L'?.2:.8), y=view.h*.58, s=1, o=1-sm(.75,1,q); if(k==='up') y-=D*m; if(k==='down') y+=D*m; if(k==='side') x+=D*(m-.5)*(Math.floor(rt/1.5)%2?1:-1); if(k==='upHold'||k==='downHold'){ y+=(k==='upHold'?-D:D)*sm(.05,.3,q); s=1-sm(.3,.45,q)*.18; } if(k==='hold'){ y+=(1-sm(0,.15,q))*-14; s=1-sm(.08,.2,q)*.18; }
     const gh=$('ghost'); gh.style.opacity=o*.75; gh.style.transform=`translate(${x}px,${y}px) rotate(${side==='L'?18:-18}deg) scale(${s})`; }
   return { learn, saved, village, urgent:()=>!!(ctx&&ctx[2]&&state==='play'), get last(){ return last||village(); }, get dead(){ return dead; }, get ctx(){ return ctx&&ctx[0]; },
-    setup(){ todo=PLAN[level].filter(k=>!known.has(k)); helpNow=ctx=dead=raid=null; helpWait=.8; helpT=tellT=raidT=hit=rideT=proneT=0; seen={}; prev={}; php=pg=100; gg=1; marks=[]; last=null; stage.classList.remove('dead'); $('gname').textContent=L_().name; $('flow').innerHTML='<b><i></i></b>'.repeat(TUNE.stacks); if(!$('kit').firstChild) $('kit').innerHTML=KIT.map(k=>`<i>${icon(k)}<u></u></i>`).join(''); sx=parseFloat(getComputedStyle($('safe')).paddingLeft)||0; },
+    setup(){ todo=PLAN[Math.min(level,PLAN.length-1)].filter(k=>!known.has(k)); helpNow=ctx=dead=raid=null; helpWait=.8; helpT=tellT=raidT=hit=rideT=proneT=0; seen={}; prev={}; php=pg=100; gg=1; marks=[]; last=null; stage.classList.remove('dead'); $('gname').textContent=L_().name; $('flow').innerHTML='<b><i></i></b>'.repeat(TUNE.stacks); if(!$('kit').firstChild) $('kit').innerHTML=KIT.map(k=>`<i>${icon(k)}<u></u></i>`).join(''); sx=parseFloat(getComputedStyle($('safe')).paddingLeft)||0; },
     tick(dt){ if(state==='play') watch(dt); if(state!=='title'){ bars(dt); town(dt); } edge(); help(dt);
       if(state==='lost'&&dead){ dead.t+=dt; if(dead.t>5) UI.retry(); } },
     lose(why){ if(state!=='play') return; const v=village(); state='lost'; ct=0; slow(.2,1.5); input.clear(); tellT=0; ctx=null; hide(); show('hud',0); dead={t:0,why,town:/หมู่บ้าน/.test(why),go:false}; stage.classList.add('dead'); card(why,saved(v),`ยักษ์เหลือเลือด ${Math.ceil(clamp(G.hp/G.maxHp,0,1)*100)}%  แตะเพื่อสู้ใหม่`); SND.tone(150,38,2.2,.3); },
@@ -89,7 +89,7 @@ const UI=(()=>{
     /* เปิดด่าน: เห็นหมู่บ้านก่อน แล้วค่อยตัดไปที่ยักษ์ */
     introCam(dt){ const A=3, was=ct; ct+=dt; const s=G.s;
       if(ct<A&&World.total>0){ const k=ct/A, c=World.center, d=unit(flat(c).sub(G.pos),V(0,0,-1)), r=V(d.z,0,-d.x); cam3.shot(add(add(c,d,lerp(27,21,k)),r,lerp(13,8,k)).setY(lerp(5,9,sm(0,1,k))),add(c,UP,lerp(2,1+G.L.H*.12,k)).lerp(V(G.pos.x,G.L.H*.4,G.pos.z),.18*k),54,dt); return; }
-      if(World.total>0?was<A:was===0){ const L=L_(); card(L.name,`พลังของคุณ: ${L.power}`,L.how); SND.roar(.9); } if(!(World.total>0)&&ct<A) ct=A;
+      if(World.total>0?was<A:was===0){ const L=L_(); card(L.name,L.story||L.power,L.how); SND.roar(.9); } if(!(World.total>0)&&ct<A) ct=A;
       const t=ct-A, k=sm(0,2.6,t); cam3.shot(add(add(P.pos,G.side,lerp(2.6,1,k)),V(0,lerp(.7,.9,k),lerp(-3.2,-5.5,k))),add(G.pos,UP,lerp(1.5,4.4,sm(.1,.8,k))*s),lerp(66,70,k),dt); cam3.from={p:cam.position.clone(),q:cam.quaternion.clone(),f:cam.fov,t:0}; if(t>3.6) play(); } };
 })();
 function updHelp(){} // รวมอยู่ใน UI.tick แล้ว
