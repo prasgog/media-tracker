@@ -79,7 +79,7 @@ const MV={
   shake:{ W:.75,B:1.0,R:.8,link:.2, gl:G=>G.B.torso.b,
     lock(){ tell('มันจะสลัด วิ่งให้เร็ว หรือกดค้างเกาะไว้',1.6); },
     wind(G,A,q,o){ o.pitch=.55*q; o.hip=lerp(4.7,3.6,q)*G.s; for(const i of [0,1]) G.H(i,1.4,(i?1:-1)*1.5,4.2,9); },
-    burst(G,A,t,o){ const k=clamp(3/G.s,.6,1)*sm(0,.1,t)*(1-sm(.8,1,t)); o.twist=Math.sin(t*19)*.75*k; o.roll=Math.sin(t*15)*.3*k; o.pitch=.2+Math.sin(t*12)*.25*k; for(const i of [0,1]) G.H(i,1,(i?1:-1)*3.2,5.5,12); if(!A.w8){ A.w8=1; SND.roar(.8); } if(t>.12&&t<.85&&P.mode==='body'&&P.surf?.giant&&P.speed<Math.min(TUNE.armorSpeed,G.L.body*.7)&&P.charge<=0) G.hitP(LIGHT()*.7,add(P.up.clone(),UP,.7).multiplyScalar(13)); },
+    burst(G,A,t,o){ const k=clamp(3/G.s,.6,1)*sm(0,.1,t)*(1-sm(.8,1,t)); o.twist=Math.sin(t*19)*.75*k; o.roll=Math.sin(t*15)*.3*k; o.pitch=.2+Math.sin(t*12)*.25*k; for(const i of [0,1]) G.H(i,1,(i?1:-1)*3.2,5.5,12); if(!A.w8){ A.w8=1; SND.roar(.8); } if(t>.12&&t<.85&&P.mode==='body'&&P.surf?.giant&&P.pace<Math.min(TUNE.armorSpeed,G.L.body*.7)&&P.charge<=0) G.hitP(LIGHT()*.7,add(P.up.clone(),UP,.7).multiplyScalar(13)); },
     rec(G,A,q,o){ o.pitch=.35*(1-q); } },
   /* เอาตัวกระแทกเสา บี้คนที่เกาะอยู่ */
   ram:{ W:1.1,R:1.4,link:.3, gl:G=>G.B.neck.b, dur:A=>A.D+.15,
