@@ -47,7 +47,7 @@ const Boom=(()=>{
         wPut(P.o,i,q.p.x,q.p.y,q.p.z,q.r,P===deb?q.r*.7:q.r*.3,0,s,P===deb?s*.75:s,s); P.o.setColorAt(i,wC); }); P.o.instanceMatrix.needsUpdate=true; P.o.instanceColor.needsUpdate=true; P.o.visible=true; } else P.o.visible=false; } };
 })();
 
-const World=(()=>{
+const World=(()=>{ const W0=scene.children.length;
   const C=V(0,0,-70), rand=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77); // สุ่มแบบเดิมทุกครั้ง ผังหมู่บ้านไม่เปลี่ยน
   const dmgOf=p=>p<=6?p*60:p; // power: 1 = ท่าหนักหนึ่งครั้ง (60 หน่วย) หรือใส่ตัวเลขดาเมจตรงๆ ก็ได้
 
@@ -179,7 +179,7 @@ const World=(()=>{
       for(const h of houses) if(h.alive&&time-h.lt>.25){ const [d,,,y]=lDist(h.pos,a,b); if(d<r+2.6*h.s&&y<6*h.s+r){ h.lt=time; hitHouse(h,D,dir); if(h.alive) h.burn=Math.max(h.burn,10); } }
       for(const f of folk){ if(f.dead||f.st==='fly') continue; const [d,x,z,y]=lDist(f,a,b); if(y<2.2+r&&d<r+.5) fling(f,x,z,r+2,true,dir); else if(d<r+16) f.panic=Math.max(f.panic,3); }
       for(const p of [...pillars]) if(time-p.lt>.25){ const [d,,,y]=lDist(p.a,a,b); if(d<r+p.ra&&y<p.b.y+r){ p.lt=time; hitPillar(p,Math.max(D,6.01),dir); } } } };
-  scene.onBeforeRender=()=>W.draw(); return W; })();
+  W.objs=scene.children.slice(W0); scene.onBeforeRender=()=>W.draw(); return W; })();
 
 /* ── ยืนบนยอดเสา: ลงแล้วตั้งตัวตรง ไม่ไถล วิ่งต่อออกไปได้ ── */
 Player.prototype.onTop=function(){ const s=this.surf; return s.flat&&this.l.y>s.len-.7&&(this.topS===s||this.tv.y>-1||this.l.y>s.len-.1); };
