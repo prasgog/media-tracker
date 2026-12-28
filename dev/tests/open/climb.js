@@ -1,4 +1,0 @@
-(async()=>{const {b,p,errs}=await require('./t.js')();await p.addScriptTag({content:require('fs').readFileSync(__dirname+'/bot.js','utf8')});
-await p.evaluate(async()=>{GAME.pause(true);localStorage.setItem('giant-open',JSON.stringify({seed:77,x:0,z:0,coins:0,tier:1,done:{},jobs:0,contract:null,day:.12}));Open.begin();await new Promise(r=>setTimeout(r,500));document.querySelector('#title').style.display='none';});
-console.log(await p.evaluate(()=>{const O=Open,q=oReg(0,0);O.enter(q.sx,q.sz-38);const out=[];for(let i=0;i<60*60;i++){O.nextEv=1e9;const d=BOT.go(q.hx+8.5,q.hz+3.4);GAME.sim(1/60);if(i%40==0||0)out.push([i/60|0,d|0,P.mode,P.pos.toArray().map(x=>+x.toFixed(1)).join(','),P.surf?.box?[P.surf.o.hx,P.surf.o.hz,P.surf.top.y,P.topS?'T':'' ].join('/'):'',BOT.av,P.speed.toFixed(1)].join(' '));if(O.save.contract)break}return out.join('\n')}));
-console.log(errs.slice(0,3));await b.close()})()

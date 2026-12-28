@@ -1,3 +1,0 @@
-(async()=>{const {b,p,errs}=await require('./t.js')();await require('./base.js')(p);
-console.log(JSON.stringify(await p.evaluate(()=>{const out=[];for(const T of [-.2,-.12,-.05]){X.start(2);const G=GAME.G,P=GAME.P;World.houses.forEach(h=>h.alive=false);P.pos.set(0,0,-12);G.yaw=Math.PI;G.makeClub();G.brain=()=>{};G.begin('clubsweep',{n:1});const A=G.act;let d=0,r=[];for(let i=0;i<140;i++){const t=A.t-A.w;if(!d&&t>=T){d=1;P.swipe(0,1)}if(d&&t>.35)P.release();GAME.sim(1/60);if(t>-.1&&t<.5)r.push([+t.toFixed(2),+P.pos.y.toFixed(1),+flat(P.pos).distanceTo(flat(G.pos)).toFixed(1),P.hp|0])}out.push(r.filter((_,i)=>i%3==0))}return out})));
-await b.close()})()

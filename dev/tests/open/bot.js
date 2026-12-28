@@ -1,5 +1,0 @@
-// บอทเดินในโลกเปิด
-window.BOT={st:0,av:0,sgn:1,cd:0,
- go(x,z,run=1){const O=Open,dx=x-O.wx(),dz=z-O.wz();let a=Math.atan2(dx,dz);const now=[O.wx(),P.pos.y,O.wz()];const mv=this.last?Math.hypot(now[0]-this.last[0],now[1]-this.last[1],now[2]-this.last[2]):1;this.last=now;if(mv<.02&&run)this.st++;else this.st=Math.max(0,this.st-.5);if(this.st>25){this.st=0;this.av=70+60*((this.k=(this.k||0)+1)%4);if(this.k%4===0)this.sgn*=-1}if(this.av>0){this.av--;a+=this.sgn*1.5}cam3.yaw=a;cam3.pitch=-.05;cam3.hold=1;input.L={id:-1};input.stick.x=0;input.stick.y=run;return Math.hypot(dx,dz)},
- hit(){if(this.cd-->0||P.lunge)return;const ts=Open.targets();let b=null,bd=1e9;for(const t of ts){const d=t.pos.distanceTo(P.pos);if(d<bd){bd=d;b=t}}if(b&&bd<13){const d=b.pos.clone().sub(P.pos);cam3.yaw=Math.atan2(d.x,d.z);P.strike(.9);this.cd=45}},
- dodge(){const e=Open.ev;if(!e)return;for(const f of e.foes)if(f.st==='wind'&&f.t>.6&&!f.dead&&Open.dist(f.x,f.z)<6&&P.roll<=0){cam3.yaw=Math.atan2(f.x-Open.wx(),f.z-Open.wz());P.swipe(1,0);P.release()}}};

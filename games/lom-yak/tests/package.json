@@ -1,0 +1,1 @@
+{ "name":"lom-yak-tests", "private":true, "description":"ชุดทดสอบเกมล้มยักษ์ (ตัวเกมไม่ต้อง build)", "scripts":{"test":"node boot.js"}, "dependencies":{"three":"0.160.0"} }

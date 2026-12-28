@@ -1,4 +1,0 @@
-const {chromium}=require('playwright'),fs=require('fs');const D='/tmp/claude-0/s/185982078118/scratchpad/wt-weapons/giant-game/';
-module.exports=async(opt={})=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,...opt});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.stack));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
-await p.route('**/*',r=>{const u=r.request().url();if(u.includes('three.min'))return r.fulfill({path:__dirname+'/node_modules/three/build/three.min.js'});if(u.startsWith('http://g/')){const f=u.slice(9)||'index.html';return fs.existsSync(D+f)?r.fulfill({path:D+f}):r.fulfill({status:204})}return r.fulfill({status:200,contentType:'text/css',body:''})});
-await p.goto('http://g/');await p.waitForTimeout(1500);return{b,p,errs,c}};

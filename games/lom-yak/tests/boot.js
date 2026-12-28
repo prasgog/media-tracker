@@ -1,0 +1,2 @@
+// เปิดทุกด่าน จำลองด่านละ 10 วิ ต้องไม่มี ERR และบรรทัดสุดท้ายเป็น []
+(async()=>{const {b,p,errs}=await require('./t.js')();const n=await p.evaluate(()=>LEVELS.length);for(let L=0;L<n;L++)console.log(L,JSON.stringify(await p.evaluate(L=>{try{const g=GAME;g.pause(true);g.setup(L);g.play();for(let i=0;i<600;i++){g.P.hp=100;g.sim(1/60)}return[G.L.name,Pack.mode,Pack.list.length,g.state,isFinite(g.P.pos.x+G.pos.x)]}catch(e){return 'ERR '+e.message}},L)));console.log(errs.slice(0,5));await b.close()})()
