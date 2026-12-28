@@ -7,15 +7,15 @@ const T = THREE;
 
 /* ───────── 1 ค่าปรับสมดุล (แก้ตรงนี้ที่เดียว) ───────── */
 const LEVELS = [
-  { name:'ยักษ์ตอไม้', H:13, hp:1800,  skin:0x6b4a3a, plate:0x4d6b3a, sky:[0xf6b48a,0xd96a5a], ground:0xa8694c, tempo:.85,
+  { name:'ยักษ์ตอไม้', H:13, hp:3600,  skin:0x6b4a3a, plate:0x4d6b3a, sky:[0xf6b48a,0xd96a5a], ground:0xa8694c, tempo:.85,
     power:'ขวานเล่มเดียว', how:'วิ่งเก็บหลอด แล้วฟันข้อเท้าให้มันล้ม', run:9,  body:3.4, dmg:1,   traps:3 },
-  { name:'ยักษ์หิน', H:19, hp:4400,  skin:0x6d6570, plate:0x9a8f86, sky:[0xf3cf8e,0xc97b4a], ground:0x9c7a4d, tempo:.95,
+  { name:'ยักษ์หิน', H:19, hp:7600,  skin:0x6d6570, plate:0x9a8f86, sky:[0xf3cf8e,0xc97b4a], ground:0x9c7a4d, tempo:.95,
     power:'รองเท้าปีน', how:'วิ่งไต่ตัวมันได้เต็มสปีด ตอกหมุดครบ 3 ดอก มันขยับไม่ได้', run:11.5, body:11, dmg:1.35, traps:4 },
-  { name:'ยักษ์เขายาว', H:27, hp:7000, skin:0x7a3b3b, plate:0xe8d8b8, sky:[0xf29a9a,0x8f3f63], ground:0x8a4f55, tempo:1,
+  { name:'ยักษ์เขายาว', H:27, hp:10000, skin:0x7a3b3b, plate:0xe8d8b8, sky:[0xf29a9a,0x8f3f63], ground:0x8a4f55, tempo:1,
     power:'ใยโหน', how:'ปัดขึ้นค้างเพื่อโหน ปล่อยนิ้วเพื่อเหวี่ยงตัวออกไป', run:13, body:13, dmg:1.8, traps:5 },
-  { name:'ยักษ์เหล็ก', H:37, hp:5200, skin:0x46505c, plate:0xb4442c, sky:[0xf7c9a0,0xb5524a], ground:0x7d5a50, tempo:1.1,
+  { name:'ยักษ์เหล็ก', H:37, hp:8000, skin:0x46505c, plate:0xb4442c, sky:[0xf7c9a0,0xb5524a], ground:0x7d5a50, tempo:1.1,
     power:'สลิงคู่', how:'ปัดไปทางไหน พุ่งไปทางนั้น ค้างนิ้วไว้เพื่อให้สลิงดึงต่อ', run:15, body:16, dmg:2.5, traps:6 },
-  { name:'ราชายักษ์', H:52, hp:12500, skin:0x3a2436, plate:0xf0c040, sky:[0xff8f6b,0x5a1f4a], ground:0x6e3a4a, tempo:1.2,
+  { name:'ราชายักษ์', H:52, hp:11500, skin:0x3a2436, plate:0xf0c040, sky:[0xff8f6b,0x5a1f4a], ground:0x6e3a4a, tempo:1.2,
     power:'พลังเทพ', how:'กดค้างกลางอากาศ เวลาจะช้าลง ปล่อยแล้วฟันทะลุ', run:19, body:23, dmg:3.8, traps:8 },
 ];
 const TUNE = {

@@ -5,13 +5,13 @@ const CUE=.25;
 /* แพตเทิร์นประจำตัวยักษ์ v=ความเร็ววิ่ง r=ช่วงระยะ (0 ประชิด 1 กลาง 2 ไกล)
    m=[ท่า,ตัวเลือก] o=สลับมือ q=ง้างสั้นลง hold=ค้างหลอก (ตีช้ากว่าที่คิด) */
 const AI=[
-  { v:7.2, cd:1.5, on:['swat','shake'], str:[
+  { v:7.2, cd:1.15, on:['swat','shake'], str:[
     {n:'ค้อนคู่',r:[0,1],m:[['slam'],['slam',{o:1,q:1}]]}, {n:'กระทิง',r:[1,2],m:[['dash']]}, {n:'กวาดแล้วทุบช้า',r:[0,1],m:[['sweep'],['slam',{hold:.45}]]}, {n:'แสงตา',r:[1,2],m:[['ray']]}, {n:'ปาหิน',r:[2,2],m:[['volley',{n:2}]]} ],
     p2:[ {n:'กระโจนถล่ม',r:[0,2],m:[['leap'],['sweep',{o:1}]]} ] },
-  { v:8.6, cd:1.35, on:['swat','shake','swat','grab'], str:[
+  { v:8.6, cd:1.1, on:['swat','shake','swat','grab'], str:[
     {n:'กวาดไปกลับ',r:[0,1],m:[['sweep'],['sweep',{o:1,q:1}],['slam',{hold:.5}]]}, {n:'ปาหินสาม',r:[1,2],m:[['volley',{n:3}]]}, {n:'กระทืบสาม',r:[0,1],m:[['stomp'],['stomp',{o:1,q:1}],['stomp',{o:1,q:1}]]}, {n:'แสงตา',r:[1,2],m:[['ray']]}, {n:'กลิ้งชน',r:[1,2],m:[['dash'],['slam']]} ],
     p2:[ {n:'ชนสองรอบ',r:[0,2],m:[['dash'],['dash',{q:1}],['slam',{hold:.3}]]} ] },
-  { v:10.2, cd:1.2, on:['shake','swat','grab','ram'], str:[
+  { v:10.2, cd:1.05, on:['shake','swat','grab','ram'], str:[
     {n:'ขวิดแล้วกวาด',r:[1,2],m:[['dash'],['sweep',{q:1}]]}, {n:'คว้า',r:[0,1],m:[['grab',{hold:.25}]]}, {n:'กระโจนกระทืบ',r:[0,2],m:[['leap'],['stomp',{q:1}],['stomp',{o:1,q:1}]]}, {n:'แสงคู่',r:[1,2],m:[['ray',{n:2}]]}, {n:'ทุบ กวาด ทุบช้า',r:[0,1],m:[['slam'],['sweep',{o:1,q:1}],['slam',{hold:.55}]]} ],
     p2:[ {n:'กระโจนคู่แล้วแสง',r:[0,2],m:[['leap'],['leap',{q:1}],['ray',{n:1}]]} ] },
   { v:12.5, cd:1.05, on:['swat','ram','shake','grab'], str:[
@@ -32,13 +32,13 @@ const MV={
   slam:{ W:1.0,B:.42,R:1.25,link:.3, gl:(G,A)=>G.B['ha'+A.i].b,
     lock(G,A){ A.at=G.aim(A,.36); G.goTo(A,A.at,3.1,9,.2,.5); FX.ring(A.at,.3,A.r=.95*G.s+1.3,CUE+.22,0xff3020,true); },
     wind(G,A,q,o){ const g=A.i?1:-1; o.pitch=-.3*q; o.twist=g*.45*q; o.hip=(4.75-.25*q)*G.s; G.H(A.i,-.7,g*1.35,10.4,11); G.H(1-A.i,1.6,-g*1.7,5.6,9); },
-    burst(G,A,t,o){ const g=A.i?1:-1; G.lunge(A,t); o.pitch=1.22; o.hip=2.9*G.s; o.twist=-g*.3; G.handT[A.i].copy(A.at).setY(.42*G.s); G.handW[A.i]=30; G.H(1-A.i,-.6,-g*2.2,4.4,10); if(!A.hit&&t>.17&&(G.hands[A.i].x.y<.95*G.s||t>.3)){ A.hit=1; G.boom(A.at,A.r,G.armless(A.i)?LIGHT():HEAVY()); } },
+    burst(G,A,t,o){ const g=A.i?1:-1; G.lunge(A,t); o.pitch=1.22; o.hip=2.9*G.s; o.twist=-g*.3; G.handT[A.i].copy(A.at).setY(.42*G.s); G.handW[A.i]=30; G.H(1-A.i,-.6,-g*2.2,4.4,10); if(t>.05&&t<.26&&P.mode!=='body'){ const c=add(P.pos,UP,.9); if(Math.min(G.B['ha'+A.i].dist(c),G.B['fa'+A.i].dist(c))<.35) G.hitP(HEAVY(),add(unit(flat(P.pos).sub(flat(G.pos))).multiplyScalar(13),UP,6)); } if(!A.hit&&t>.17&&(G.hands[A.i].x.y<.95*G.s||t>.3)){ A.hit=1; G.boom(A.at,A.r,G.armless(A.i)?LIGHT():HEAVY()); } },
     rec(G,A,q,o){ const u=sm(.55,1,q); o.pitch=lerp(1.22,.3,u); o.hip=lerp(2.9,4.4,u)*G.s; o.twist=(A.i?-1:1)*.3*(1-u); if(u<.3){ G.handT[A.i].copy(A.at).setY(.42*G.s); G.handW[A.i]=20; } } },
   sweep:{ W:.95,B:.42,R:1.1,link:.28, gl:(G,A)=>G.B['ha'+A.i].b,
     lock(G,A){ A.at=G.aim(A,.3); G.goTo(A,A.at,3.7,7,.17,.35); if(level<2) tell('กระโดด!',.8); },
     wind(G,A,q,o){ const g=A.i?1:-1; A.off=g*.75*q; o.pitch=.75*q; o.hip=lerp(4.7,2.9,q)*G.s; o.twist=g*.75*q; const a=lerp(.6,2.0,q)*g; G.H(A.i,Math.cos(a)*3.2,Math.sin(a)*3.2,lerp(3,1.3,q),10); G.H(1-A.i,1.2,-g*1.6,3.2,8); },
     burst(G,A,t,o){ const g=A.i?1:-1, k=sm(0,.34,t); G.lunge(A,t,true); G.spin(-g*2.0*(k-(A.k0||0))); A.k0=k; o.noTurn=1; o.pitch=1.2; o.hip=2.5*G.s; o.twist=-g*.5*k; const a=lerp(1.5,-.35,k)*g; G.H(A.i,Math.cos(a)*3.6,Math.sin(a)*3.6,.55,34); G.H(1-A.i,-1,-g*2,3.4,10);
-      if(t>.03&&t<.36){ if(!A.w8){ A.w8=1; SND.whoosh(2.2); } const h=G.B['ha'+A.i], fa=G.B['fa'+A.i], cap=Math.min(.86*G.s,1.75), c0=add(P.pos,UP,P.prone?.2:.5), c1=add(P.pos,UP,P.prone?.3:1.3); if(P.pos.y<cap&&P.mode!=='body'&&Math.min(h.dist(c0),h.dist(c1),fa.dist(c0),fa.dist(c1))<.5) G.hitP(LIGHT()+10,add(G.side.multiplyScalar(-g*13),UP,8)); G.scrape(h.b); } },
+      if(t>.03&&t<.36){ if(!A.w8){ A.w8=1; SND.whoosh(2.2); } const h=G.B['ha'+A.i], fa=G.B['fa'+A.i], cap=Math.min(.86*G.s,1.35), c0=add(P.pos,UP,P.prone?.2:.5), c1=add(P.pos,UP,P.prone?.3:1.3); if(P.pos.y<cap&&P.mode!=='body'&&Math.min(h.dist(c0),h.dist(c1),fa.dist(c0),fa.dist(c1))<.5) G.hitP(LIGHT()+10,add(G.side.multiplyScalar(-g*13),UP,8)); G.scrape(h.b); } },
     rec(G,A,q,o){ const g=A.i?1:-1,u=sm(.4,1,q); o.pitch=lerp(1.05,.2,u); o.hip=lerp(2.7,4.5,u)*G.s; o.twist=-g*.6*(1-u); if(u<.5) G.H(A.i,3,-g*1.6,.8,9); } },
   dash:{ W:1.05,R:1.35,link:.35, gl:(G,A)=>G.B['ua'+A.i].a, dur:A=>A.D,
     lock(G,A){ const at=G.aim(A,.3), d=at.distanceTo(flat(G.pos)); A.v=30+5*G.s; A.L=clamp(d+3.5*G.s,14,62); A.D=A.L/A.v; A.dir=unit(at.sub(flat(G.pos)),G.f); for(let i=1;i<=4;i++) FX.ring(add(G.pos,A.dir,A.L*i/4),.3,1.5*G.s,CUE+.15,0xff3020,true); },
@@ -113,7 +113,7 @@ const FREE={
   pound(G,A,o){ const k=A.t/.75, n=Math.floor(k), u=k-n; o.want=Math.atan2(World.cave.pos.x-G.pos.x,World.cave.pos.z-G.pos.z); o.turn=1; if(n>=4){ G.noHeal=true; tell('มันเข้าถ้ำไม่ได้ หมดแรงแล้ว! ฟันหลังคอ',3); G.fallKneel(10); return; } const up=u<.6; o.pitch=up?-.3:.7; o.hip=(up?4.8:3.7)*G.s; o.Q=up?1.4:3; for(const i of [0,1]) G.H(i,up?-.3:3.3,(i?1:-1),up?10.5:4.2,up?12:30); if(!up&&u>.74&&A.n!==n){ A.n=n; cam3.shake(.7); SND.thud(1.4); FX.burst(G.at(3.4,0,4),22,0x8a7a70,8,.25*G.s); } },
 };
 
-Object.assign(Giant.prototype,{ slowMul:1, sleeping:false, phase2:false, goal:null, beam:null, agg:0, healN:0, noHeal:false, seq:null, rock:null, held:null, focus:0, bored:0, cy:0, onN:0, strN:0, wreck:0, r2:0, dt_:0, rate:1,
+Object.assign(Giant.prototype,{ slowMul:1, sleeping:false, phase2:false, goal:null, beam:null, agg:0, healN:0, noHeal:false, seq:null, rock:null, held:null, focus:0, bored:0, cy:0, onN:0, strN:0, wreck:0, irk:0, r2:0, dt_:0, rate:1,
   hand(i){ return this.hands[i].x; },
   start(k,o={}){ this.act={k,t:0,...o}; },
   /* จุดเทียบกับตัวยักษ์ หน่วยเป็นเท่าของตัว */
@@ -129,9 +129,9 @@ Object.assign(Giant.prototype,{ slowMul:1, sleeping:false, phase2:false, goal:nu
   lunge(A,t,still){ const g=A.go; if(!g) return; const q=clamp(t/g.dur,0,1), e=easeOut(q), big=g.h>.12; if(g.p<1){ if(big&&q<1&&A.k!=='stomp'){ const n=A.i?0:1; this.F(n,1.5,(n?1:-1)*.85,.35*(1-q),18); this.F(1-n,-1.3,(n?-1:1)*.85,.15*(1-q),18); } const d=g.d.clone().multiplyScalar(e-g.p); g.p=e; d.y=big?Math.sin(q*Math.PI)*g.h*this.s-this.pos.y:0; this.carry(d); } if(!still) this.yaw+=wrap(A.yf-this.yaw)*damp(18,this.dt_); },
   mouth(){ return this.B.head.world(V(0,.15*this.s,.7*this.s)); },
   /* ตีโดนผู้เล่น: ความเร็วยังเป็นเกราะ แต่ต้องเร็วกว่าวิ่งปกติ */
-  hitP(d,kick,raw){ if(P.mode==='cine'||P.hp<=0||state!=='play') return false; const had=P.inv>0, hp=P.hp, sp=P.speed; if(raw||sp<=Math.max(TUNE.armorSpeed,L_().run*1.35)) P.speed=Math.min(sp,TUNE.armorSpeed); P.hurt(d,kick); if(P.speed<sp) P.speed=sp; if(!had&&P.hp<hp){ const k=this.act.k; (this.log??={})[k]=(this.log[k]||0)+1; this.bored=0; P.hurtT=d>35?.7:.42; return true; } return false; },
+  hitP(d,kick,raw){ if(P.mode==='cine'||P.hp<=0||state!=='play') return false; if(P.inv>0&&!(P.roll>0||Horse.hop>0||P.sinceHurt<.95)) P.inv=0; /* พุ่งฟันไม่กันตาย ต้องกลิ้งหลบเอง */ const had=P.inv>0, hp=P.hp, sp=P.speed; if(raw||sp<=Math.max(TUNE.armorSpeed,L_().run*1.35)) P.speed=Math.min(sp,TUNE.armorSpeed); P.hurt(d,kick); if(P.speed<sp) P.speed=sp; if(!had&&P.hp<hp){ const k=this.act.k; (this.log??={})[k]=(this.log[k]||0)+1; this.bored=0; P.hurtT=d>35?.7:.42; return true; } return false; },
   /* แรงระเบิดบนพื้น */
-  boom(at,r,d,pw=1){ const g=flat(at), dir=unit(flat(P.pos).sub(g)); World.blast(g,r,pw,this.f); FX.ring(g,.5,r*1.15,.45,0xfff0d0); FX.burst(g,20,L_().ground,1.6*this.s+3,.22*this.s,.8,1); cam3.shake(clamp(1.1-P.pos.distanceTo(g)/60,.15,.9)); SND.thud(1.1); if(P.pos.y<1.25&&!(P.mode==='body'&&!P.surf?.giant)&&flat(P.pos).distanceTo(g)<r) this.hitP(d,add(dir.multiplyScalar(13),UP,9)); },
+  boom(at,r,d,pw=1){ const g=flat(at), dir=unit(flat(P.pos).sub(g)); World.blast(g,r,pw,this.f); FX.ring(g,.5,r*1.15,.45,0xfff0d0); FX.burst(g,20,L_().ground,1.6*this.s+3,.22*this.s,.8,1); cam3.shake(clamp(1.1-P.pos.distanceTo(g)/60,.15,.9)); SND.thud(1.1); const far=flat(P.pos).distanceTo(g); /* แรงระเบิดเป็นโดม ตรงกลางสูง ขอบต่ำพอกระโดดพ้น */ if(far<r&&P.pos.y<1.25+(r-far)*.55&&P.mode!=='body') this.hitP(d,add(dir.multiplyScalar(13),UP,9)); },
   quake(at,r,d){ this.boom(at,r,d); },
   scrape(p){ if((this.sc=(this.sc||0)+this.dt_)>.025){ this.sc=0; FX.burst(flat(p),4,L_().ground,2*this.s,.2*this.s,.6,.6); } const A=this.act; A.hs??=[]; for(const h of World.houses) if(h.alive&&!A.hs.includes(h)&&flat(h.pos).distanceTo(flat(p))<1.2*this.s+1.5){ A.hs.push(h); World.blast(h.pos,1.2*this.s+1,1,this.f); } for(const q of [...pillars]) if(!A.hs.includes(q)&&flat(q.a).distanceTo(flat(p))<.9*this.s+q.ra){ A.hs.push(q); World.hitPillar(q,40,this.f); cam3.shake(.5); SND.thud(1.2); } },
   trample(A,k){ A.hs??=[]; for(const h of World.houses) if(h.alive&&!A.hs.includes(h)&&flat(h.pos).distanceTo(flat(this.pos))<k*this.s+1.5){ A.hs.push(h); World.blast(h.pos,k*this.s+1,1,A.dir||this.f); } },
@@ -160,13 +160,13 @@ Object.assign(Giant.prototype,{ slowMul:1, sleeping:false, phase2:false, goal:nu
   combo(str,tg){ this.seq={m:str.m,i:0,n:str.n,tg}; const [k,o={}]=str.m[0]; this.begin(k,{...o,tg}); },
   end(cd){ this.start('idle'); this.ftT=[null,null]; if(cd!==null&&cd!==undefined) this.cd=Math.max(.05,cd)*(this.phase2?.7:1); if(this.pos.y>0) this.carry(V(0,-this.pos.y,0)); },
   doMove(o){ const A=this.act,M=MV[A.k], on=P.mode==='body'&&P.surf?.giant; if(A.t<A.w){ if(A.k==='swat'&&!on){ this.end(.4); return; } if(A.t>=A.w-CUE&&!A.lk){ A.lk=1; M.lock(this,A); this.cue(A); } o.tk=A.lk?0:2.2; if(A.tg) o.want=Math.atan2((A.tg.pos||A.tg.a).x-this.pos.x,(A.tg.pos||A.tg.a).z-this.pos.z); if(A.k==='sweep'){ o.want=(A.yf??o.want)+(A.off||0); o.tk=2.5; } else if(A.yf!==undefined){ o.want=A.yf; o.tk=2.5; } o.Q=1.35; M.wind(this,A,sm(0,1,Math.min(1,A.t/(A.w-A.n0-CUE*.5))),o); if(A.n0&&A.t>A.w-A.n0-CUE) for(const i of [0,1]) this.handT[i].y+=.06*this.s*Math.sin(A.t*40); return; }
-    if(!A.lk){ A.lk=1; M.lock(this,A); } const B=M.dur?M.dur(A):M.B, t=A.t-A.w; if(t<B){ o.Q=3.4; M.burst(this,A,t,o); return; }
+    if(!A.lk){ A.lk=1; M.lock(this,A); } const B=M.dur?M.dur(A):M.B, t=A.t-A.w; if(t<B){ o.Q=2.7; M.burst(this,A,t,o); return; }
     if(A.pw===undefined){ A.pw=1; M.burst(this,A,B-1e-4,o); if(this.act!==A) return; } // เฟรมยาวแค่ไหน จังหวะโดนก็ไม่หาย
     this.beam=null; const nx=this.seq&&this.seq.i+1<this.seq.m.length&&!(on&&!A.tg)&&state==='play', R=nx?M.link:M.R*(this.phase2?.88:1), q=(t-B)/R; o.Q=1.2; o.turn=nx?1:q>.75?.6:0; if(q<1){ M.rec(this,A,nx?q*.6:q,o); return; }
-    if(nx){ const S=this.seq, [k,p={}]=S.m[++S.i]; this.begin(k,{...p,tg:S.tg&&S.tg.alive!==false?S.tg:undefined}); } else { this.seq=null; this.strN++; this.end(this.ai.cd*(A.k==='roar'?.3:A.tg?2.4:1)*rnd(.8,1.15)); /* พังบ้านแล้วเว้นช่วง ให้คนเล่นมาขวางทัน */ } },
+    if(nx){ const S=this.seq, [k,p={}]=S.m[++S.i]; this.begin(k,{...p,tg:S.tg&&S.tg.alive!==false?S.tg:undefined}); } else { this.seq=null; this.strN++; this.end(this.ai.cd*(A.k==='roar'?.3:A.tg?3:1)*rnd(.8,1.15)); /* พังบ้านแล้วเว้นช่วง ให้คนเล่นมาขวางทัน */ } },
   /* เลือกว่าจะไปทำอะไร: หนีไปนอน / ไล่คน / พังเสาที่คนยืน / พังหมู่บ้าน */
   pickGoal(on,dist){ const s=this.s, c=World.cave, hs=World.houses.filter(h=>h.alive), me={k:'player',pos:P.pos}, low=this.hp/this.maxHp; if(!this.final&&!this.noHeal&&this.healN<(level>=2?2:1)&&low<(this.healN?.25:.45)) return {k:'cave',pos:add(c.pos,c.out,c.closed?3.4*s:0)};
-    if(on) return me; if(P.mode==='body'&&pillars.includes(P.surf)){ this.focus=4; return {k:'pillar',pos:flat(P.surf.a),tg:P.surf}; } if(!hs.length) return me; if(dist<5*s+5) this.focus=Math.max(this.focus,2.5); if(this.bored<3){ if(this.focus>0) return me; } else if(this.wreck>=(this.wk0??=this.wreck+1)){ this.bored=0; this.wk0=undefined; }
+    if(on) return me; if(P.mode==='body'&&pillars.includes(P.surf)){ this.focus=4; return {k:'pillar',pos:flat(P.surf.a),tg:P.surf}; } if(!hs.length) return me; if(dist<5*s+5) this.focus=Math.max(this.focus,2.5); if(this.bored<3){ if(this.focus>0) return me; } else if(this.wreck>=(this.wk0??=this.wreck+2)){ this.bored=0; this.wk0=undefined; }
     let b=null,bd=1e9; for(const h of hs){ const d=flat(h.pos).distanceTo(flat(this.pos))+(this.goal?.tg===h?-8:0); if(d<bd){ bd=d; b=h; } } const p=this.wreck%4===3?this.nearPillar(30+2*s):null; return p?{k:'pillar',pos:flat(p.a),tg:p}:{k:'village',pos:b.pos,tg:b}; },
   brain(sp,o,on,play){ const s=this.s, ai=this.ai, me=flat(this.pos), dist=flat(P.pos).distanceTo(me); if(!play) return; this.focus-=sp; this.cd-=sp; this.st=(this.st??0)-sp;
     if(!this.phase2&&this.hp<this.maxHp*.5&&!this.final){ this.phase2=true; tell('มันโกรธแล้ว! เร็วขึ้นกว่าเดิม',2.4); this.begin('roar'); return; }
@@ -177,12 +177,13 @@ Object.assign(Giant.prototype,{ slowMul:1, sleeping:false, phase2:false, goal:nu
     if(on){ o.want=this.yaw+this.sg*1.2; o.turn=.45; o.vel=this.f.multiplyScalar(run*.5); if(this.st<=0){ this.st=rnd(1.2,2); this.sg*=-1; } if(me.length()>70) o.want=Math.atan2(-this.pos.x,-this.pos.z); if(this.cd<=0){ this.seq=null; this.begin(ai.on[this.onN++%ai.on.length]); } return; }
     if(d>R0*1.35) o.vel=dir.clone().multiplyScalar(run*clamp(1.5-face,.25,1)).addScaledVector(this.side,Math.sin(time*1.7)*run*.22);
     else { o.vel=this.side.multiplyScalar(this.sg*run*.55).addScaledVector(dir,clamp((d-R0)*.9,-run*.6,run*.6)); if(this.st<=0){ this.st=rnd(.8,1.5); this.sg*=-1; if(g.k==='player'&&this.cd>.35){ const b=this.hopN=(this.hopN||0)+1; this.start('hop',{d:b%3?this.side.multiplyScalar(this.sg*2.7*s):dir.clone().multiplyScalar(-2.6*s)}); return; } } }
-    if(this.cd>0) return; if(g.k!=='player'){ if(d<R0*2.2+8&&face<1){ const c=g.k==='pillar'?['dash']:[['slam','slam'],['sweep'],['leap'],['slam','sweep'],['dash']][this.wreck%5]; this.wreck++; this.combo({n:'พังหมู่บ้าน',m:c.map((k,i)=>[k,i?{o:1,q:1}:{}])},g.tg); } return; }
+    if(this.irk>.045) this.cd=0; if(this.cd>0) return; if(g.k!=='player'){ if(d<R0*2.2+8&&face<1){ const c=g.k==='pillar'?['dash']:[['slam','slam'],['sweep'],['leap'],['slam','sweep'],['dash']][this.wreck%5]; this.wreck++; this.combo({n:'พังหมู่บ้าน',m:c.map((k,i)=>[k,i?{o:1,q:1}:{}])},g.tg); } return; }
+    if(this.irk>.045&&d<5*s+4){ this.irk=0; this.combo({n:'สวนกลับ',m:[['stomp',{q:1}],['sweep',{q:1}]]}); return; }
     const band=d<5*s+3?0:d<11*s+8?1:2, list=this.phase2?[...ai.p2,...ai.str]:ai.str; if(this.strN%3===2&&band<2&&!this.fk){ this.fk=1; this.start('fake',{i:this.r2^=1}); return; } this.fk=0; for(let k=0;k<list.length;k++){ const q=list[(this.cy+k)%list.length]; if(band>=q.r[0]&&band<=q.r[1]){ this.cy+=k+1; this.bored++; this.combo(q); return; } } },
   /* แขนที่กำลังฟาด เกาะไม่ได้ ไม่งั้นมือจะอุ้มผู้เล่นไปแทนที่จะตบโดน */
   solid(){ const A=this.act, B=this.B, h=A.k==='swat'||A.k==='grab'||A.k==='hold'||P.mode!=='body'&&A.t<A.w+.5&&/slam|sweep/.test(A.k)?A.i:-1, arm=h<0?[]:[B['fa'+h],B['ha'+h],B['ua'+h]], ok=h>=0&&!arm.includes(P.surf), key=(ok?h:-1)+'/'+pillars.length; if(key===this.sk) return; this.sk=key; surfs=[...this.list.filter(b=>!ok||!arm.includes(b)),...pillars]; },
   update(dt,play){ const s=this.s; this.ai??=AI[level]; this.dt_=dt; this.ftT??=[null,null]; if(this.dead){ this.tidy(); return this.die(dt); }
-    const mul=this.slowMul??1, rate=this.rate=(this.phase2?1.1:1)*mul, sp=dt*rate, A=this.act; A.t+=sp; this.flash=Math.max(0,this.flash-dt*5); this.agg=Math.max(0,this.agg-dt*.06); this.gl=Math.max(0,(this.gl||0)-dt*3.6);
+    const mul=this.slowMul??1, rate=this.rate=(this.phase2?1.1:1)*mul, sp=dt*rate, A=this.act; A.t+=sp; this.flash=Math.max(0,this.flash-dt*5); this.agg=Math.max(0,this.agg-dt*.06); this.irk=Math.max(0,this.irk-dt*.006); this.gl=Math.max(0,(this.gl||0)-dt*3.6);
     const on=P.mode==='body'&&!!P.surf?.giant, br=Math.sin(time*2.1), run=clamp(this.move.length()/(3*s),0,1), sw=Math.sin(this.phase); this.onT=on?this.onT+dt:0; if(!this.held&&A.k==='hold') this.end(1);
     const o={pitch:.16+.02*br+.22*run,roll:sw*.06,twist:-sw*.12*run,kneel:0,hip:(4.75-.035*br-.4*run)*s,turn:0,tk:0,want:Math.atan2(P.pos.x-this.pos.x,P.pos.z-this.pos.z),vel:null,Q:1.15};
     for(const i of [0,1]){ const g=i?1:-1, c=Math.sin(this.phase+(i?0:Math.PI)); this.H(i,.9+.4*run+c*1.3*run,g*(2.1+.05*br),4.6+.12*br+.5*run+.5*run*c,6+4*run); }
@@ -204,7 +205,7 @@ Object.assign(Giant.prototype,{ slowMul:1, sleeping:false, phase2:false, goal:nu
       const F=this.ftT[i]; if(F){ ft.t=1; ft.fr=1; ft.p.lerp(F.p,damp(F.w,dt)); ft.p.y=Math.max(.36*s,ft.p.y); return; }
       const dur=ft.d0||.4, ideal=add(add(this.pos,r,g*.78*s),this.move,(1-(ft.t<1?ft.t:0))*dur+dur*.55).setY(.36*s), o=this.feet[1-i];
       if(ft.t<1){ ft.t=Math.min(1,ft.t+dt/ft.dur); if(!ft.trap) ft.to.lerp(ideal,damp(9,dt)); const k=sm(0,1,ft.t); ft.p.lerpVectors(ft.from,ft.to,k); ft.p.y+=Math.sin(k*Math.PI)*(.55+.12*v)*s; this.phase=(i?0:Math.PI)+k*Math.PI-Math.PI/2; if(ft.t>=1) this.step(ft,i); }
-      else { const e=ft.p.distanceTo(ideal), hi=ft.p.y>.5*s; if(hi||ft.fr&&e>.5*s||o.t>=1&&e>(.45+(this.last===i?.35:0)+.12*v)*s){ ft.fr=0; ft.t=0; ft.d0=(.46-.055*v)*Math.pow(s/1.5,.35)/(this.slowMul??1); ft.dur=hi?.22:ft.d0; ft.from.copy(ft.p); ft.to.copy(ideal); this.last=i; const tr=traps.find(q=>!q.bone&&!q.used&&q.p.distanceTo(flat(ideal))<1.5*s); ft.trap=!!tr; if(tr) ft.to.copy(tr.p).setY(.36*s); } } }); },
+      else { const e=ft.p.distanceTo(ideal), hi=ft.p.y>.5*s; if(hi||ft.fr&&e>.5*s||o.t>=1&&e>(.45+(this.last===i?.35:0)+.12*v)*s){ ft.fr=0; ft.t=0; ft.d0=(.54-.06*v)*Math.pow(s/1.5,.35)/(this.slowMul??1); ft.dur=hi?.22:ft.d0; ft.from.copy(ft.p); ft.to.copy(ideal); this.last=i; const tr=traps.find(q=>!q.bone&&!q.used&&q.p.distanceTo(flat(ideal))<1.5*s); ft.trap=!!tr; if(tr) ft.to.copy(tr.p).setY(.36*s); } } }); },
   /* ตาแดงตอนง้าง ดาววาบตอนจะฟาด ปากอ้า */
   dress(){ const A=this.act, M=MV[A.k], w=M&&A.t<A.w?clamp(A.t/A.w,0,1):0, c=this.eye.color; c.set(this.sleeping?0x3a2a20:this.phase2?0xff7a30:0xffe14d); if(w) c.lerp(redC,w); if(this.gl>.05) c.lerp(whiteC,this.gl); if(!this.star){ this.star=new T.Sprite(new T.SpriteMaterial({map:starTex,color:0xffffff,depthTest:false,transparent:true,fog:false})); scene.add(this.star); } const st=this.star; st.visible=this.gl>.02&&!!M; if(st.visible){ st.position.copy(M.gl(this,A)); const q=cam.position.distanceTo(st.position); st.scale.setScalar(Math.max(.01,clamp(q*.32,1.2*this.s,6*this.s)*Math.sin(this.gl*Math.PI))); st.material.rotation=this.gl*1.2; st.material.color.set({grab:0xff6aff,sweep:0x7ef0ff,ray:0xff5a3a}[A.k]||0xffffff); } const op=A.k==='ray'?1:A.open||(w?.35:0); if(op) this.jaw.position.y=(-.02-.26*op)*this.s; },
   tidy(){ this.beam=null; this.held=null; if(this.rayO) this.rayO.visible=false; if(this.star) this.star.visible=false; for(const b of [...(this.rocks||[]),this.rock]) if(b){ scene.remove(b.o); b.o.geometry.dispose(); } this.rocks=[]; this.rock=null; this.later=[]; this.pos.y=0; this.sleeping=false; },
@@ -217,6 +218,9 @@ Object.assign(Giant.prototype,{ slowMul:1, sleeping:false, phase2:false, goal:nu
   fallKneel(len,slide){ if(this.dead) return; if(this.act.k!=='kneel'){ this.cancel(); this.start('kneel',{hp:this.hp,len,sl:slide||null}); this.stag=0; cam3.shake(.7); SND.roar(1); FX.burst(flat(this.pos),26,L_().ground,2.4*this.s,.3*this.s,.6,1.2); if(!this.final) tell('ยักษ์คุกเข่า รีบขึ้นไปฟันหลังคอ',3); } else this.act.t=0; },
 });
 { const g=Giant.prototype, dmg=g.damage, disp=g.dispose;
-  g.damage=function(d,at,txt){ if(this.dead) return; const zz=this.sleeping&&!txt; if(zz) d*=3; const h=this.hp; dmg.call(this,d,at,txt); const l=(h-this.hp)/this.maxHp; this.agg=Math.min(1,this.agg+l*8); if(!txt){ this.focus=Math.max(this.focus,5+Math.min(9,l*120)); this.bored=0; } if(zz&&!this.final&&this.act.k==='sleep'){ this.sleeping=false; tell('มันตื่นแล้ว! ระวังสวน',1.8); this.begin(P.mode==='body'?'shake':'sweep',{q:1}); } };
+  g.damage=function(d,at,txt){ if(this.dead) return; const zz=this.sleeping&&!txt; if(zz) d*=3; const h=this.hp; dmg.call(this,d,at,txt); const l=(h-this.hp)/this.maxHp; this.agg=Math.min(1,this.agg+l*8); if(!txt){ this.focus=Math.max(this.focus,5+Math.min(9,l*120)); } if(zz&&!this.final&&this.act.k==='sleep'){ this.sleeping=false; tell('มันตื่นแล้ว! ระวังสวน',1.8); this.begin(P.mode==='body'?'shake':'sweep',{q:1}); } };
+  /* ข้อเท้าแข็งตอนมันยืนมั่นคง ฟันตอนมันเปิดช่อง (พักท่า เซ โดนตรึง) ถึงจะเจ็บเต็ม และฟันรัวใส่ขาจะโดนสวน */
+  g.open=function(){ const A=this.act, M=MV[A.k]; return this.stag>0||this.sleeping||/kneel|pin|pound/.test(A.k)||!!M&&A.t>A.w+(M.dur?M.dur(A)||0:M.B); };
+  const hw=g.hitWeak; g.hitWeak=function(w,d){ if(w.kind==='ankle'&&P.mode!=='body'){ if(!this.open()) d*=.5; this.irk+=d/this.maxHp; } hw.call(this,w,d); };
   g.dispose=function(){ this.tidy(); if(this.rayO){ scene.remove(this.rayO); this.rayO.ball.dispose(); this.rayO.c.forEach(m=>m.dispose()); } if(this.star){ scene.remove(this.star); this.star.material.dispose(); } disp.call(this); };
   g.addStake??=function(b){}; }
