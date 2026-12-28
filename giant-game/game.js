@@ -256,7 +256,7 @@ class Player {
     this.scarf.forEach(s=>{ s.p.copy(pos); s.o.copy(pos); }); }
   get stacks(){ return Math.min(TUNE.stacks,Math.floor(this.flow/(100/TUNE.stacks)+.001)); }
   gain(x){ const a=this.stacks; this.flow=clamp(this.flow+x,0,100); if(this.stacks>a) SND.ding(); }
-  max(){ const L=L_(), base=this.mode==='body'?L.body:L.run; return base*(1+.07*this.stacks)*(.8+.2*sm(0,2,this.runT))*(this.charging?.85:1); }
+  max(){ const L=L_(), base=this.mode==='body'?L.body:L.run; return base*(1+.07*this.stacks)*(.8+.2*sm(0,2,this.runT))*(this.charging?.85:1)*(this.an.kd>0?.3:1); }
   hurt(d,kick){ if(this.mode==='cine'||this.hp<=0) return; if(this.inv>0){ if(this.roll>0&&!this.dodged){ this.dodged=true; this.gain(TUNE.flowDodge); slow(.25,.4); tell('หลบสวย'); } return; } if(this.speed>TUNE.armorSpeed) d*=.5; this.hp-=d; this.inv=.9; this.gain(TUNE.flowHurt); this.cut(); this.charging=false; this.charge=0; this.lunge=null; this.mode='air'; this.noAtt=.6; this.vel.copy(kick); this.hurtT=.7; this.sinceHurt=0; cam3.shake(.7); SND.hit(1); slow(.15,.1); FX.burst(this.pos,10,0xff4b3a,6,.15); if(this.hp<=0) lose(); }
   cut(boost){ if(!this.line) return; if(boost&&this.mode==='air'){ this.vel.multiplyScalar(1.12); this.vel.y+=4; } this.line=null; }
   camDir(st){ const y=cam3.yaw,p=cam3.pitch; return {f:V(Math.sin(y),0,Math.cos(y)),r:V(-Math.cos(y),0,Math.sin(y)),look:V(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p))}; }
