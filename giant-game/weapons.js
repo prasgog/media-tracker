@@ -43,6 +43,7 @@ const Weapons=(()=>{
     if(P.mode==='held') return false;
     if(S.swap){ gesture('drag',{o}); if(end) equipSwap(); return true; } if(o.k==='done') return true;
     if(fanReady()&&(o.k==='wait'||o.k==='charge')&&Math.abs(dx)>Math.abs(dy)*1.5&&l>D()&&l/Math.max(age,.02)<view.h*.85){ if(end) return false; if(o.k==='wait') o.k='charge'; P.charging=false; P.charge=0; S.hover=false; S.pull=null; S.swap={x:o.sx,i:list().indexOf(P.weapon),n:0}; return true; }
+    if(o.k==='look'){ if(P.weapon==='blades'){ const b=bend(o.path,1.6); if(isCircle(b)&&b.est>5){ fire('circle',o,b); return true; } } return false; } // กำลังหันกล้อง
     if(!W().curve){ S.arcT=0; return false; }
     if((o.k==='wait'||o.k==='charge')&&l>D()&&age<.32) { if(o.k==='charge'){ P.charging=false; P.charge=0; } o.k='maybe'; }
     if(o.k==='maybe'||o.k==='curve'){ const b=bend(o.path);
@@ -242,5 +243,6 @@ const Weapons=(()=>{
     if(P.weapon==='web'&&P.charging&&S.pull&&P.g.matrixWorld){ const d=pullDir(S.pull), r=unit(V().crossVectors(d,UP)); for(const i of [0,1]) tie(cord[3+i],P.g.localToWorld(handPos(i)),add(add(add(P.pos,UP,1.6),d,4+2*S.pull.k),r,(i?1:-1)*-2.4),.035); } }
   function setup(){ if(!S.saved){ S.saved=new Set(['fists']); try{ for(const k of JSON.parse(localStorage.getItem(WKEY)||'[]')) if(def[k]) S.saved.add(k); }catch{} } api.owned.clear(); for(const k of S.saved) api.owned.add(k); const n=clamp(level,0,WORDER.length-1); for(let i=0;i<=n;i++) api.owned.add(WORDER[i]);
     S.missiles.forEach(m=>scene.remove(m.o)); Object.assign(S,{missiles:[],shots:[],spin:null,pound:null,axe:null,pull:null,ram:null,swap:null,hover:false,fuel:1,slowT:0,blindT:0,yank:{},cd:0,buf:0,arcT:0,got:null,rung:false,step:0,stepT:0,throwT:0,tired:0}); if(S.loot){ scene.remove(S.loot); S.loot=null; } for(const r of ribs){ r.u=null; r.m.visible=false; } axeO.visible=false; P.ult=null; P.g.visible=true; if(!api.owned.has(P.weapon)||S.lastLv!==level) P.weapon=WORDER[n]; S.lastLv=level; dressUp(); }
-  const api={ def, owned:new Set(['fists']), S, setup, update, set, gesture, track, tick, tryUlt, ultNear, lunge, drop, dropText, freeHands, edge, model, startUlt, fanOn:0, order:WORDER, run:()=>12*K()*W().run, noCharge:()=>P.weapon==='wings'&&P.mode!=='horse'||!!S.swap||!!P.ult };
+  const wantsFan=(dx,dy)=>fanReady()&&Math.abs(dx)>Math.abs(dy)*1.5;
+  const api={ wantsFan, def, owned:new Set(['fists']), S, setup, update, set, gesture, track, tick, tryUlt, ultNear, lunge, drop, dropText, freeHands, edge, model, startUlt, fanOn:0, order:WORDER, run:()=>12*K()*W().run, noCharge:()=>P.weapon==='wings'&&P.mode!=='horse'||!!S.swap||!!P.ult };
   return api; })();

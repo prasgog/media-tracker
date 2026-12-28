@@ -4,6 +4,7 @@ let todo=[], helpT=0, helpNow=null, helpWait=1, tellT=0;
 /* คำใบ้: ข้อความ, ฝั่งนิ้ว, ท่านิ้ว */
 const HELP={
   run:['ลากนิ้วฝั่งซ้ายเพื่อวิ่ง','L','up'], hit:['กดค้างฝั่งขวา เข้าใกล้ข้อเท้ามัน แล้วปล่อย','R','hold'], roll:['ปัดไปข้างๆ ฝั่งขวาเพื่อกลิ้งหลบ','R','side'],
+  look:['ลากนิ้วฝั่งขวาช้าๆ เพื่อหันกล้อง','R','look'],
   trap:['ปัดลงเร็วๆ ฝั่งขวาเพื่อวางหนามดัก','R','down'], climb:['วิ่งชนขายักษ์เพื่อปีนขึ้นไป','L','up'], jump:['ปัดขึ้นฝั่งขวาเพื่อกระโดด','R','up'],
   stake:['ขึ้นบนตัวมัน แล้วปัดลงเพื่อตอกหมุด','R','down'], pillar:['วิ่งขึ้นเสาหิน ไปยืนบนยอดได้','L','up'], web:['ขึ้นยอดเสา แล้วปัดลงเพื่อขึงใยดักยักษ์','R','down'],
   sling:['ปัดขึ้นฝั่งขวาแล้วค้างไว้ ปล่อยนิ้วเพื่อพุ่งต่อ','R','upHold'], god:['ลอยอยู่ กดค้างฝั่งขวา เวลาจะช้าลง','R','hold'],
@@ -19,7 +20,7 @@ Object.assign(HELP,{
   g_hold:['กดค้างเพื่อบิน ลากนิ้วเพื่อเลี้ยว ปล่อยเพื่อร่อน','R','hold'], g_tap:['แตะเพื่อยิงจรวดตามเป้า','R','tap'], g_fl:['ปัดเพื่อพุ่งกลางอากาศ','R','side'],
   swap:['อยู่กับม้า กดค้างฝั่งขวา ลากช้าๆ ไปข้างๆ เพื่อเปลี่ยนอาวุธ','R','side'], ult:['พลังเต็มแล้ว ปัดไปข้างๆ เพื่อรัวทั้งตัวมัน','R','side'] });
 const WPLAN={ fists:['f_tap','f_up','f_hold'], axe:['a_hold','a_tap','a_arc','jump'], web:['sling','w_tap','w_back'], blades:['b_fl','b_tap','b_cir'], wings:['g_hold','g_tap','g_fl'] };
-const PLAN=[['run','roll','climb','trap'],['stake'],['pillar','web'],['web'],['god']];
+const PLAN=[['run','look','roll','climb','trap'],['stake'],['pillar','web'],['web'],['god']];
 function done(k){ if(state==='play') UI.learn(k); }
 function tell(t,d=2){ if(state!=='play'||UI.urgent()) return; $('hint').textContent=t; $('hint').style.opacity=1; tellT=d; }
 
