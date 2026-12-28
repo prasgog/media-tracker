@@ -182,7 +182,7 @@ const Weapons=(()=>{
 
   /* ───── 7 เปลี่ยนอาวุธที่ม้า และของดรอป ───── */
   const list=()=>WORDER.filter(k=>api.owned.has(k));
-  const fanReady=()=>state==='play'&&api.owned.size>1&&!P.ult&&(P.mode==='horse'||P.mode==='ground'&&P.speed<1.2&&!P.prone&&flat(P.pos).distanceTo(flat(Horse.pos))<3.4);
+  const fanReady=()=>state==='play'&&api.owned.size>1&&!P.ult&&(P.mode==='horse'||Tree.on&&Tree.resting&&P.speed<1.2||P.mode==='ground'&&P.speed<1.2&&!P.prone&&flat(P.pos).distanceTo(flat(Horse.pos))<3.4);
   const swapId=()=>{ const l=list(); return l[((S.swap.i+S.swap.n)%l.length+l.length)%l.length]; };
   const tellPick=()=>{ const w=def[swapId()]; tell(w.name+' '+w.job,1.6); };
   function equipSwap(){ const id=swapId(); S.swap=null; if(id!==P.weapon){ set(id); S.pickT=.5; P.does={k:'trap',t:.3}; done('swap'); } }
