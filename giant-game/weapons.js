@@ -48,7 +48,7 @@ const Weapons=(()=>{
   function track(o,dx,dy,l,age,end){
     if(P.mode==='held') return false;
     if(S.swap){ gesture('drag',{o}); if(end) equipSwap(); return true; } if(o.k==='done') return true;
-    if(fanReady()&&(o.k==='wait'||o.k==='charge')&&Math.abs(dx)>Math.abs(dy)*1.5&&l>D()&&l/Math.max(age,.02)<view.h*.85){ if(end) return false; if(o.k==='wait') o.k='charge'; P.charging=false; P.charge=0; S.hover=false; S.pull=null; S.swap={x:o.sx,i:list().indexOf(P.weapon),n:0}; return true; }
+    if(fanReady()&&o.k==='charge'&&Math.abs(dx)>Math.abs(dy)*1.5&&l>D()&&l/Math.max(age,.02)<view.h*.85){ if(end) return false; if(o.k==='wait') o.k='charge'; P.charging=false; P.charge=0; S.hover=false; S.pull=null; S.swap={x:o.sx,i:list().indexOf(P.weapon),n:0}; return true; }
     if(o.k==='look'){ if(P.weapon==='blades'){ const b=bend(o.path,1.6); if(isCircle(b)&&b.est>5){ fire('circle',o,b); return true; } } return false; } // กำลังหันกล้อง
     if(!W().curve){ S.arcT=0; return false; }
     if((o.k==='wait'||o.k==='charge')&&l>D()&&age<.32) { if(o.k==='charge'){ P.charging=false; P.charge=0; } o.k='maybe'; }
