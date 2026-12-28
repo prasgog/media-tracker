@@ -86,7 +86,7 @@ const Tools={ webs:[], pinT:0, spare:0, heal:0, webCd:0, bnc:null, told:{}, fill
       if(G.dead||!pillars.includes(w.p)||w.q&&!pillars.includes(w.q)||w.p.alive===false||w.q&&w.q.alive===false){ this.snap(w); continue; }
       const g=w.grow=Math.min(1,w.grow+dt*3.2); if(g>=1&&!w.set){ w.set=1; w.lines.forEach(l=>l.pluck(.5,V(0,-10,0))); }
       if(w.st==='on'&&g>=1) this.legs(w); for(const l of w.lines){ if(l.at>=0){ const p=l.bone.world(l.bl), b=l.base(l.at/(WN-1),V()); l.o[l.at].copy(p).sub(b); } l.step(dt,g); }
-      if(w.st==='tangle'){ w.t+=dt; if(w.t>KIT.webHold||G.act.k==='kneel'){ this.snap(w); if(G.act.k!=='kneel') tell('ใยขาดแล้ว',1); } } else if(g>=1) this.touch(w,dt);
+      if(w.st==='tangle'){ w.t+=dt; const wk=(w.who||G).act.k==='kneel'; if(w.t>KIT.webHold||wk){ this.snap(w); if(!wk) tell('ใยขาดแล้ว',1); } } else if(g>=1) this.touch(w,dt);
       this.drawWeb(w,1); }
     this.webs=this.webs.filter(w=>{ if(w.gone>1.3){ this.freeWeb(w); return false; } return true; }); this.bounce(dt); },
   /* แข้งหรือเท้ายักษ์ตัดเส้นใย */
