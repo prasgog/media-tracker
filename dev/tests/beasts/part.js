@@ -1,0 +1,10 @@
+(async()=>{const {b,p,errs}=await require('./t.js')();await require('./base.js')(p);
+console.log(await p.evaluate(()=>{const out=[];for(const [L,k] of [[0,'horn'],[1,'tail'],[2,'horn'],[3,'trunk'],[3,'horn'],[4,'tail'],[6,'horn']]){X.start(L);const G=GAME.G,P=GAME.P;G.brain=()=>{};for(let i=0;i<30;i++)GAME.sim(1/60);let n=0;while(!G.lost.has(k)&&n<40){n++;const at=G.parts[k].at();P.pos.copy(add(at,G.f,1.5));P.pos.y=Math.max(0,P.pos.y-.8);P.mode='air';P.hurtT=0;P.lunge=null;P.vel.set(0,0,0);P.hp=100;const w=World.targets().find(t=>t.kind==='part'&&t.part===k);if(!w)return 'no target '+k;P.connect(w,{c:.8,full:false,spd:10,st:1});for(let i=0;i<20;i++){P.hp=100;P.pos.copy(at).y+=0;GAME.sim(1/60)}}
+const pr=Gore.props.at(-1),near=pr?+pr.root.position.distanceTo(G.B.head.a).toFixed(1):-1;const vis=G.parts[k].o[0].visible;let s='slam';if(k==='trunk'||k==='tail'&&L===1){G.act={k:'idle',t:0};G.begin(k==='trunk'?'vacuum':'leapperch');s=G.act.k}
+const arm=G.armor,cap=(G.cap/G.maxHp).toFixed(2);Gore.regrow(G,k);for(let i=0;i<200;i++){P.hp=100;P.pos.set(0,0,-50);GAME.sim(1/60)}out.push([L,k,'hits',n,'propDist',near,'vis',vis,'fallback',s,'armor',arm,'cap',cap,'regrown',!G.lost.has(k)&&G.parts[k].o[0].visible,'spare',G.trunk?.k1??''].join(' '))}return out.join('\n')}));
+await p.addStyleTag({content:'#stage>*:not(canvas),#title,#load{display:none!important}'});let i=0;for(const [L,k] of [[3,'trunk'],[2,'horn'],[6,'horn']]){await p.evaluate(({L,k})=>{X.start(L);const G=GAME.G,P=GAME.P;for(let i=0;i<20;i++){G.cd=9;GAME.sim(1/60)}Gore.sever(G,k);P.inv=99;for(let i=0;i<34;i++){P.inv=99;GAME.sim(1/60)}const s=G.s,c=GAME.cam,m=G.pos.clone().setY(4*s),a=G.yaw+.7;c.position.set(m.x+Math.sin(a)*17*s,5*s,m.z+Math.cos(a)*17*s);c.fov=50;c.updateProjectionMatrix();c.lookAt(m);GAME.render()},{L,k});await p.screenshot({path:`p${i++}.png`})}
+require('child_process').execSync(`python3 -c "
+from PIL import Image
+o=Image.new('RGB',(1500,231))
+for i in range(3): o.paste(Image.open('p%d.png'%i).convert('RGB').resize((500,231)),(500*i,0))
+o.save('parts.jpg')"`);console.log(errs.slice(0,4));await b.close()})()

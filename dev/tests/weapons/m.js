@@ -1,0 +1,3 @@
+(async()=>{const {b,p,errs}=await require('./t.js')();for(let L=0;L<5;L++){const r=await p.evaluate(L=>{const g=GAME;g.pause(true);document.querySelector('#title').style.display='none';g.setup(L);g.play();g.input.L={id:-1};g.input.stick.y=1;let o=[];for(let i=0;i<420;i++){g.sim(1/60);if(i==20)o.push(g.P.fwd.z.toFixed(2))}g.render();return[o,g.P.mode,g.P.pos.toArray().map(x=>+x.toFixed(1)),g.G.hp]},L);console.log(L,JSON.stringify(r));await p.screenshot({path:`m${L}.png`});
+const c=await p.evaluate(()=>{const g=GAME;g.win();for(let i=0;i<900&&g.cut!=='end';i++)g.sim(1/60);for(let i=0;i<60;i++)g.sim(1/60);g.render();return g.state+g.cut});console.log(c);await p.screenshot({path:`m${L}c.png`})}
+console.log(errs.slice(0,4));await b.close()})()

@@ -1,0 +1,7 @@
+(async()=>{const {b,p,errs}=await require('./t.js')();
+await p.evaluate(async()=>{GAME.pause(true);localStorage.setItem('giant-open',JSON.stringify({seed:4242,x:0,z:0,coins:35,tier:0,done:{},jobs:0,contract:null,day:.12}));Open.begin();await new Promise(r=>setTimeout(r,500));document.querySelector('#title').style.display='none';});
+for(let B=0;B<6;B++){const r=await p.evaluate(B=>{const O=Open;let f=null;for(let k=1;k<4000&&!f;k++){const a=k*2.399,d=30*Math.sqrt(k),x=a?Math.cos(a)*d:0,z=Math.sin(a)*d;if(oBio(x,z)!==B||oBio(x+60,z)!==B||oBio(x,z+60)!==B||oBio(x-60,z)!==B)continue;const loc=oLocal(x-1,z-1,x+1,z+1),o={};oCell(x,z,loc,o);if(o.h||o.k>1||o.sp<30)continue;f=[x,z]}if(!f)return 'none';O.save.day=[.2,.3,.5,.62,.1,.75][B];O.enter(...f);O.nextEv=1e9;input.L={id:-1};input.stick.y=1;for(let i=0;i<150;i++)GAME.sim(1/60);GAME.render();return[O.biome().n,ren.info.render.calls,ren.info.render.triangles]},B);console.log(B,r);await p.screenshot({path:`b${B}.png`})}
+// หมู่บ้าน
+await p.evaluate(()=>{const O=Open,r=oReg(0,0);O.save.day=.2;O.enter(r.hx+4,r.hz-14);O.nextEv=1e9;input.stick.y=1;cam3.yaw=.3;for(let i=0;i<70;i++)GAME.sim(1/60);GAME.render()});await p.screenshot({path:'b6.png'});
+await p.evaluate(()=>{const O=Open,r=oReg(0,0);O.save.day=.2;O.enter(r.hx+4,oRiv(r.hx+4)(0)+0);input.stick.y=1;O.nextEv=1e9;for(let i=0;i<50;i++)GAME.sim(1/60);GAME.render()});await p.screenshot({path:'b7.png'});
+console.log(errs.slice(0,3));await b.close()})()

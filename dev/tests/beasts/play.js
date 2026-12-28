@@ -1,0 +1,2 @@
+(async()=>{const {b,p,errs}=await require('./t.js')();await p.evaluate(()=>GAME.pause(true));for(const L of [0,11]){await p.evaluate(L=>{GAME.setup(L);titleText();GAME.sim(1/60);GAME.render()},L);await p.screenshot({path:`t${L}.png`})}
+await p.evaluate(()=>{GAME.setup(4);GAME.play();for(let i=0;i<240;i++){GAME.P.hp=100;GAME.sim(1/60)}GAME.render()});await p.screenshot({path:'t4.png'});console.log(await p.evaluate(()=>JSON.stringify(GAME.G&&{calls:ren.info.render.calls,tris:ren.info.render.triangles})),errs.slice(0,3));await b.close()})()

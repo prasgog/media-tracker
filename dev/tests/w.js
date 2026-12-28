@@ -1,0 +1,4 @@
+(async()=>{const {b,p,errs}=await require('./t.js')();for(let k=0;k<4;k++){console.log(await p.evaluate(k=>{const g=GAME;g.pause(true);document.querySelector('#title').style.display='none';g.setup(1);g.play();const r=(n)=>{for(let i=0;i<n;i++)g.sim(1/60)};r(60);
+const look=(p,t)=>{g.cam.position.set(...p);g.cam.lookAt(...t);g.cam.fov=60;g.cam.updateProjectionMatrix();g.render()};
+if(k==0){look([22,14,-38],[0,3,-72])} if(k==1){for(let i=0;i<5;i++)World.blast(World.houses[i].pos,9,5,V(0,0,-1));r(14);look([22,14,-38],[0,3,-72])} if(k==2){look([18,10,45],[0,10,98])} if(k==3){World.hitPillar(pillars[0],9999,V(1,0,0));r(45);const q=pillars[1].a;look([60,12,-25],[60,8,20])}
+return [World.alive(),World.folk,pillars.length,ren.info.render.calls]},k));await p.screenshot({path:`w${k}.png`})}console.log(errs.slice(0,3));await b.close()})()

@@ -1,0 +1,3 @@
+(async()=>{const {b,p,errs}=await require('./t.js')();await p.evaluate(()=>{localStorage.setItem('giant-open',JSON.stringify({seed:4242,x:0,z:0,coins:35,tier:0,done:{},jobs:0,contract:null,day:.12}))});
+await p.touchscreen.tap(600,200);await p.waitForTimeout(3500);console.log(await p.evaluate(()=>[state,Open.on,P.pos.toArray(),document.querySelector('#talk').textContent,Open.jobs.length]));await p.screenshot({path:'live.png'});
+await p.evaluate(()=>{const r=oReg(0,0);Open.enter(r.hx+8,r.hz+14);cam3.yaw=Math.PI;});await p.waitForTimeout(2500);await p.screenshot({path:'live2.png'});console.log(errs.slice(0,4));await b.close()})()
