@@ -4,6 +4,7 @@ let todo=[], helpT=0, helpNow=null, helpWait=1, tellT=0;
 /* คำใบ้: ข้อความ, ฝั่งนิ้ว, ท่านิ้ว */
 const HELP={
   run:['ลากนิ้วฝั่งซ้ายเพื่อวิ่ง','L','up'], hit:['กดค้างฝั่งขวา เข้าใกล้ข้อเท้ามัน แล้วปล่อย','R','hold'], roll:['ปัดไปข้างๆ ฝั่งขวาเพื่อกลิ้งหลบ','R','side'],
+  look:['ลากนิ้วฝั่งขวาช้าๆ เพื่อหันกล้อง','R','side'],
   trap:['ปัดลงเร็วๆ ฝั่งขวาเพื่อวางหนามดัก','R','down'], climb:['วิ่งชนขายักษ์เพื่อปีนขึ้นไป','L','up'], jump:['ปัดขึ้นฝั่งขวาเพื่อกระโดด','R','up'],
   stake:['ขึ้นบนตัวมัน แล้วปัดลงเพื่อตอกหมุด','R','down'], pillar:['วิ่งขึ้นเสาหิน ไปยืนบนยอดได้','L','up'], web:['ขึ้นยอดเสา แล้วปัดลงเพื่อขึงใยดักยักษ์','R','down'],
   sling:['ปัดขึ้นฝั่งขวาแล้วค้างไว้ ปล่อยนิ้วเพื่อพุ่งต่อ','R','upHold'], god:['ลอยอยู่ กดค้างฝั่งขวา เวลาจะช้าลง','R','hold'],
@@ -19,7 +20,7 @@ Object.assign(HELP,{
   g_hold:['กดค้างเพื่อบิน ลากนิ้วเพื่อเลี้ยว ปล่อยเพื่อร่อน','R','hold'], g_tap:['แตะเพื่อยิงจรวดตามเป้า','R','tap'], g_fl:['ปัดเพื่อพุ่งกลางอากาศ','R','side'],
   swap:['อยู่กับม้า กดค้างฝั่งขวา ลากช้าๆ ไปข้างๆ เพื่อเปลี่ยนอาวุธ','R','side'], ult:['พลังเต็มแล้ว ปัดไปข้างๆ เพื่อรัวทั้งตัวมัน','R','side'] });
 const WPLAN={ fists:['f_tap','f_up','f_hold'], axe:['a_hold','a_tap','a_arc','jump'], web:['sling','w_tap','w_back'], blades:['b_fl','b_tap','b_cir'], wings:['g_hold','g_tap','g_fl'] };
-const PLAN=[['run','roll','climb','trap'],['stake'],['pillar','web'],['web'],['god']];
+const PLAN=[['run','look','roll','climb','trap'],['stake'],['pillar','web'],['web'],['god']];
 function done(k){ if(state==='play') UI.learn(k); }
 function tell(t,d=2){ if(state!=='play'||UI.urgent()) return; $('hint').textContent=t; $('hint').style.opacity=1; tellT=d; }
 
@@ -62,7 +63,7 @@ const UI=(()=>{
     css($('folk'),'display',v.pplAll?'':'none'); txt($('folk').lastChild,v.ppl);
     const k=kit(); [...$('kit').children].forEach((e,i)=>{ const n=k[KIT[i]]; css(e,'display',n===undefined?'none':''); txt(e.lastChild,n||0); cls(e,n>0?'':'off'); }); }
   /* ลูกศรชี้ของสำคัญที่อยู่นอกจอ */
-  const arrows=[], cv=V(), CALM=/^(idle|hop|fake|pound|hold|walk|run|turn|kneel|dead|sleep|heal|wake|recover|rest|stuck|tired|dizzy|wallow|fetch|flee|toCave|stun|pinned|pin)$/;
+  const arrows=[], cv=V(), CALM=/^(idle|hop|fake|pound|hold|walk|run|turn|kneel|dead|sleep|heal|wake|recover|rest|stuck|tired|dizzy|wallow|fetch|flee|toCave|stun|pinned|pin|ropepin|roperise|search)$/;
   function off(p){ cv.copy(p).applyMatrix4(cam.matrixWorldInverse); const t=Math.tan(cam.fov*Math.PI/360), z=-cv.z, x=cv.x/(t*cam.aspect), y=cv.y/t; return z>.1&&Math.abs(x)<z*.96&&Math.abs(y)<z*.94?null:[x*view.w,y*view.h]; }
   function point(list){ const W=view.w,H=view.h, l=46+sx, r=W-46-sx, t=H*.36, b=H-92, cx=W/2, cy=(t+b)/2, used=[];
     while(arrows.length<list.length){ const e=document.createElement('div'); e.innerHTML='<b></b><span></span>'; $('edge').append(e); arrows.push(e); }

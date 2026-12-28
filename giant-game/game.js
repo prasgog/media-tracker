@@ -39,7 +39,7 @@ const TUNE = {
   fallSafe:31,         // ตกเร็วกว่านี้เจ็บ (สูงราว 20 เมตร) เว้นแต่ม้ารับหรือปัดลงกระแทก
   gravity:24, chargeTime:.85, stacks:5, arena:115, leash:36,
   flowRun:.95, flowBody:1.5, flowAir:.6, flowTrap:9, flowTrapHit:20, flowDodge:25, flowIdle:-3, flowHurt:-40,
-  fovIdle:44, fovRun:64, fovMax:100, camIdle:4.3, camRun:7, camMax:11.5,
+  fovIdle:48, fovRun:60, fovMax:80, camIdle:6, camRun:7.6, camMax:10.5,
   armorSpeed:18,       // เร็วกว่านี้ โดนตีเจ็บครึ่งเดียว และสลัดไม่หลุด
   napeGuard:.4,        // ตอนยักษ์ยังยืน จุดตายรับดาเมจแค่นี้
 };
@@ -174,16 +174,16 @@ class Giant {
     for(const i of [0,1]){ const g=i?1:-1, so=add(add(C,tr,sh.sw*g*s),u,-.05*s);
       const ax=unit(this.hands[i].x.clone().sub(so)), pw=unit(add(add(tr.clone().multiplyScalar(g*.8),cf,-.8),u,-.4)), E=this.el||(this.el=[]), old=unit(reject(E[i]||pw,ax),unit(reject(pw,ax))); E[i]=dt>0?unit(reject(add(old,reject(pw,ax),7*this.slow*dt),ax),old):old; const [e,hnd]=ik(so,this.hands[i].x,1.9*s*sh.ar,1.85*s*sh.ar,E[i]), d=unit(hnd.clone().sub(e));
       B['ua'+i].place(so,e,cf,dt,true); B['fa'+i].place(e,hnd,cf,dt,true); B['ha'+i].place(hnd,add(hnd,d,.55*s),cf,dt,true);
-      const h=add(add(P,r,.55*g*s),u,-.2*s), [kn,an]=ik(h,this.feet[i].p,2.45*s*sh.lg,2.35*s*sh.lg,add(f,r,g*.18));
+      const h=add(add(P,r,.55*g*s),u,-.2*s), [kn,an]=ik(h,this.feet[i].p,2.45*s*sh.lg,2.35*s*sh.lg,add(this.kf||f,r,g*.18));
       B['th'+i].place(h,kn,f,dt,true); B['sh'+i].place(kn,an,f,dt,true); const a=k*Math.PI*.8, fd=unit(f.clone().multiplyScalar(Math.cos(a)).addScaledVector(UP,-.12-Math.sin(a)*.2)); B['ft'+i].place(add(an,UP,-.02*s),add(an,fd,.95*s),UP,dt); }
     this.list=this._lost?.size?Object.values(B).filter(b=>!b.gone):Object.values(B); if(this.meshes) for(const n in B){ B[n].apply(this.meshes[n]); if(this.k!==1) this.meshes[n].matrix.scale(kV.setScalar(this.k)); } if(this.weak) this.weak.forEach(w=>w.pos.copy(w.b.world(w.l))); }
   /* แขนขาที่มาบังกล้องจะจางลง แทนที่กล้องจะพุ่งเข้าไปชิดหลังตัวละคร */
-  seeThrough(a,b,dt){ const p=V(), L=a.distanceTo(b); for(const k in this.B){ const o=this.meshes[k], sf=this.B[k]; let hit=false; const own=P.mode==='body'&&P.surf===sf; if(own) hit=sf.dist(b)<.1; else for(let l=L;l>.7&&!hit;l-=.45) hit=sf.dist(p.copy(a).lerp(b,l/L))<(l>L-.5?.35:.05); o.fadeT=hit?.18:Math.max(0,(o.fadeT||0)-dt); this.setFade(o,o.fadeT>0); } }
+  seeThrough(a,b,dt){ const p=V(), L=a.distanceTo(b); let any=false; for(const k in this.B){ const o=this.meshes[k], sf=this.B[k], own=P.mode==='body'&&P.surf===sf; let hit=false; if(!sf.gone) for(let l=L;l>.7&&!hit;l-=.5) hit=sf.dist(p.copy(a).lerp(b,l/L))<(own?-.12:l>L-1.2?.7:.2); if(hit) any=true; o.fadeT=hit?.25:Math.max(0,(o.fadeT||0)-dt); this.setFade(o,o.fadeT>0); } return any; }
   setFade(o,on){ if(!!o.faded===on) return; o.faded=on; o.traverse(m=>{ if(!m.material||this.weak.some(w=>w.o===m)) return; if(on){ m.solid=m.material; m.material=this.ghost; } else m.material=m.solid; }); }
   /* สมอง ท่าโจมตี สปริง และการก้าวเดิน อยู่ใน moves.js */
   step(ft,i){ Tools.footDown(ft.p,this.s); const d=ft.p.distanceTo(P.pos); cam3.shake(clamp(.35*this.s/ (4+d*.35),0,.4)); SND.thud(clamp(1.2-d/60,.12,.8)); FX.burst(flat(ft.p),7,L_().ground,2.2*this.s*.7,.25*this.s,.5,.7); }
   finishPose(dt,target){ const d=target?unit(target.clone().sub(this.B.head.a)):this.f, f=this.f; if(d.dot(f)<.25) d.addScaledVector(f,.25-d.dot(f)+.2).normalize(); this.look.to(d,5*this.slow,dt,.8); this.pose(dt); this.skin.emissive.setRGB(this.flash*.6,this.flash*.25,this.flash*.15); this.jaw.position.y=(-.02-.16*(this.act.k==='shake'||this.stag>0||this.dead?1:.2*Math.abs(Math.sin(time*2))))*this.s;
-    for(const w of this.weak){ const open=w.kind!=='nape'||this.act.k==='kneel'; w.o.visible=!w.broken; w.o.material.color.set(w.kind==='nape'?(open?0xff3b2a:0xa8763a):0xffe14d); w.o.scale.setScalar(1+.14*Math.sin(time*7)+(this.final&&w.kind==='nape'?.3:0)); w.o.rotation.y=time*2; w.mk.visible=state==='play'&&!w.broken&&(w.kind!=='nape'||P.mode!=='ground'||open); w.mk.material.color.copy(w.o.material.color); w.mk.position.copy(w.pos); const q=cam.position.distanceTo(w.pos); w.mk.scale.setScalar(q*(w.kind==='nape'&&open?.085:.05)*Math.tan(cam.fov*Math.PI/360)*2); w.mk.material.opacity=clamp(1.1-q/90,.25,.75); } }
+    for(const w of this.weak){ const open=w.kind!=='nape'||/kneel|ropepin/.test(this.act.k); w.o.visible=!w.broken; w.o.material.color.set(w.kind==='nape'?(open?0xff3b2a:0xa8763a):0xffe14d); w.o.scale.setScalar(1+.14*Math.sin(time*7)+(this.final&&w.kind==='nape'?.3:0)); w.o.rotation.y=time*2; w.mk.visible=state==='play'&&!w.broken&&(w.kind!=='nape'||P.mode!=='ground'||open); w.mk.material.color.copy(w.o.material.color); w.mk.position.copy(w.pos); const q=cam.position.distanceTo(w.pos); w.mk.scale.setScalar(q*(w.kind==='nape'&&open?.085:.05)*Math.tan(cam.fov*Math.PI/360)*2); w.mk.material.opacity=clamp(1.1-q/90,.25,.75); } }
   damage(d,at,txt){ if(this.dead) return; this.hp=Math.max(1,this.hp-d); this.flash=1; FX.num(at,txt||String(Math.round(d)),clamp(18+d*.05,18,44),txt?'#ffe14d':'#fff'); if(this.hp<=1&&!this.final){ this.final=true; this.fallKneel(); tell('มันหมดแรงแล้ว ฟันจุดแดงหลังคอ',4); } }
   hitWeak(w,d){ this.damage(d,w.pos); if(w.kind==='nape'||w.broken) return; w.hp-=d; if(w.hp<=0){ w.broken=true; FX.burst(w.pos,26,0xffe14d,9,.3); SND.roar(.8); cam3.shake(.4); if(w.kind==='ankle'){ if(this.weak[0].broken&&this.weak[1].broken) this.fallKneel(); else this.stun(1.3); } else { this.stun(1.6); tell('แขนมันอ่อนแรงแล้ว'); } } }
   armless(i){ return this.weak[2+i].broken||Gore.noArm(this,i); }
@@ -267,7 +267,7 @@ class Player {
   calc(q){ return 11*L_().dmg*(1+1.6*q.c)*(1+q.spd/26)*(1+.16*q.st)*(q.full?1+.22*q.st:1); }
   spend(q){ if(q.full){ this.flow=0; let n=0; for(const t of traps) if(t.bone&&!t.used){ t.used=true; n++; FX.burst(t.p,16,0xff8a3a,10,.35); const G=Pack.own(t.bone); G.damage(G.maxHp*KIT.stakeBoom+14*L_().dmg*(1+.16*q.st),t.p); FX.ring(t.p,.3,3,.3,0xffb060); } if(n){ cam3.shake(.5+n*.1); SND.thud(1.4); G.stun(1); } } else this.gain(4); }
   impact(at,d,c){ this.stats.hits++; slow(.05,.05+.07*c); cam3.shake(.15+.4*c); SND.hit(.6+.5*c); FX.burst(at,8+20*c|0,0xfff0c0,6+8*c,.14+.12*c); }
-  connect(w,q){ let d=this.calc(q,w)*(w.kind==='nape'?(G.act.k==='kneel'?2.4:TUNE.napeGuard):1); const last=G.final&&w.kind==='nape'; this.spend(q); w.hit?w.hit(d):G.hitWeak(w,d); this.impact(w.pos,d,Math.max(.3,q.c)); if(w.kind==='nape'&&G.act.k!=='kneel') tell('มันเกร็งคออยู่ ทำให้คุกเข่าก่อนจะแรงกว่า',2); done('hit'); if(last) win(); }
+  connect(w,q){ let d=this.calc(q,w)*(w.kind==='nape'?(G.act.k==='kneel'?2.4:TUNE.napeGuard):1); const last=G.final&&w.kind==='nape'; this.spend(q); w.hit?w.hit(d):G.hitWeak(w,d); this.impact(w.pos,d,Math.max(.3,q.c)); if(w.kind==='nape'&&!/kneel|pin/.test(G.act.k)) tell('มันเกร็งคออยู่ ทำให้คุกเข่าก่อนจะแรงกว่า',2); done('hit'); if(last) win(); }
   /* ── ฟิสิกส์ ── */
   update(dt){ const L=L_(), st=input.stick, mag=Math.min(1,Math.hypot(st.x,st.y)), {f,r}=this.frame(dt,st,mag); this.stats.t+=dt; this.flush();
     for(const k of ['noAtt','inv','roll','hurtT','offT']) this[k]=Math.max(0,this[k]-dt); this.sinceHurt+=dt; Tools.pre(dt,this); if(this.att>0) this.att=Math.max(0,this.att-dt*2.6*this.attK);
@@ -432,38 +432,73 @@ class Player {
     if(!air&&!climb&&A.pr<=0&&sv>6&&Math.floor(ph0*2)!==Math.floor(this.phase*2)) FX.burst(this.pos,2,body?0xffffff:L_().ground,1.6,.14,.3,.5); if(st>=5&&Math.random()<dt*26) FX.burst(add(this.pos,up,1),1,0x25e6cf,2,.09,-.3,.5); }
 }
 
-/* ───────── 8 กล้อง: นิ่ง=แคบ เร็ว=กว้าง ปรับเอง ───────── */
-const cam3={ yaw:Math.PI,pitch:-.05,look:V(),dist:5,tr:0,fov:50,hold:0,roll:0,yv:0,pv:0,lift:0,dodge:0,n:V(0,1,0),from:null,
+/* ───────── 8 กล้อง: นิ่ง=แคบ เร็ว=กว้าง ปรับเอง หันเองด้วยนิ้วได้ ───────── */
+/* ช่องมองทะลุ: ทุกอย่างที่อยู่ระหว่างกล้องกับตัวเราจะโปร่งเป็นจุดๆ รอบตัวเรา (ยักษ์ บ้าน เสา ม้า ต้นไม้ เนิน) ทำในตัวระบายสีของการ์ดจอ ไม่ต้องไล่ทีละชิ้น
+   วัสดุที่ไม่อยากให้โปร่ง: Cut.skip(root) / ShaderMaterial ที่เขียนเอง: ใส่ Cut.pars ก่อน main, Cut.main บรรทัดแรกใน main, และ Object.assign(uniforms,Cut.uni) */
+const Cut=(()=>{ const h={x:0,y:0,z:1,w:1}, e={x:0,y:0,z:0,w:0}, p={x:0,y:0,z:0,w:0}, uni={lmH:{value:h},lmE:{value:e},lmP:{value:p}};
+  const pars=`\n#ifndef NOCUT\nuniform highp vec4 lmH; uniform highp vec4 lmE; uniform highp vec4 lmP;\n#endif\n`, main=`
+#ifndef NOCUT
+  { highp float lmD=1./gl_FragCoord.w; if(lmD<lmE.x){ highp vec2 lmQ=gl_FragCoord.xy-lmH.xy; highp vec2 lmN=lmQ*lmH.zw; float lmA=smoothstep(1.,.5,dot(lmN,lmN))*smoothstep(lmE.x,lmE.x-.3,lmD);
+    lmA*=smoothstep(.05,.3,lmP.w+lmD*(lmP.x*lmQ.x+lmP.y*lmQ.y+lmP.z)); lmA=max(lmA,smoothstep(lmE.z,lmE.z*.55,lmD))*lmE.y;
+    if(lmA>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.96+.02) discard; } }
+#endif
+`;
+  for(const k of ['lambert','basic','toon','phong','standard']){ const l=T.ShaderLib[k]; Object.assign(l.uniforms,uni); l.fragmentShader=l.fragmentShader.replace('void main() {',pars+'void main() {'+main); }
+  const no=m=>{ if(!m||m.defines?.NOCUT) return; (m.defines||={}).NOCUT=1; m.needsUpdate=true; }, skip=o=>o.traverse(m=>[].concat(m.material||[]).forEach(no)); no(ground.material); no(sky.material);
+  const c=V(), q=V(), r=V(), u=V(), f=V(); let on=0, R=1.5, n=0, sz=new T.Vector2();
+  return { uni, pars, main, skip, cover:0, hh:false,
+    /* ม้าไม่ยืนบังภาพ: ฉากล้มซ่อนไปเลย ตอนเล่นซ่อนเมื่อมายืนใกล้หน้ากล้องกว่าตัวเรามาก */
+    horse(){ if(!P||!Horse.ink) return; const cut=state==='cut'||state==='wait'; if(cut) this.hh=true; else if(Horse.mounted||state!=='play') this.hh=false; else { const a=cam.position.distanceTo(P.pos), b=cam.position.distanceTo(Horse.pos); this.hh=b<a*(this.hh?.75:.6)&&b<14; } for(const o of Horse.ink) o.visible=!this.hh; },
+    /* w,h = ขนาดภาพจริงเป็นพิกเซล */
+    update(dt=0,w,h2){ if(!w){ ren.getDrawingBufferSize(sz); w=sz.x; h2=sz.y; } const live=state==='play'&&P.g.visible&&!P.ult; on=live?1:0; this.horse(); if(n--<=0&&P){ skip(P.g); n=90; } // อาวุธที่เพิ่งหยิบก็ไม่โปร่ง
+      R+=((this.cover?3:1.55)*(P.mode==='body'?1.15:1)-R)*damp(this.cover?7:3,dt); this.cover=0; /* block() ตั้งใหม่ทุกภาพ */ e.y=on; if(!on){ e.x=0; return; } cam.updateMatrixWorld(); const m=cam.matrixWorld.elements; r.set(m[0],m[1],m[2]); u.set(m[4],m[5],m[6]); f.set(-m[8],-m[9],-m[10]);
+      c.copy(P.pos).addScaledVector(P.up,.95); q.subVectors(c,cam.position); const d=Math.max(.5,q.dot(f)), t=Math.tan(cam.fov*Math.PI/360), k=h2/2/t; h.x=w/2+q.dot(r)/d*k; h.y=h2/2+q.dot(u)/d*k; h.z=d/(k*R); h.w=d/(k*(R+.35)); e.x=d-(P.mode==='horse'?.4:.15); e.z=Math.min(1.5,d*.3);
+      // พื้นที่เรายืนอยู่ห้ามทะลุ ยกเว้นกล้องอยู่อีกฝั่งของพื้นนั้น
+      const g=c.copy(cam.position).sub(P.pos).dot(P.up); if(g>.4){ p.x=r.dot(P.up)/k; p.y=u.dot(P.up)/k; p.z=f.dot(P.up)+(h.x-w/2)*p.x+(h.y-h2/2)*p.y; p.w=g-.02; } else { p.x=p.y=p.z=0; p.w=9; } } }; })();
+const cam3={ yaw:Math.PI,pitch:-.05,look:V(),dist:5,tr:0,fov:50,hold:0,ease:1,roll:0,yv:0,pv:0,lift:0,dodge:0,want:0,dn:0,px:0,py:0,vx:0,vy:0,grip:false,n:V(0,1,0),from:null,
   shake(x){ this.tr=Math.min(1.5,Math.max(this.tr,x)); },
-  drag(dx,dy){ this.yaw-=dx*.0055; this.pitch=clamp(this.pitch-dy*.0045,-1.2,1.15); this.hold=.9; },
-  snap(){ const d=G.pos.clone().sub(P.pos); this.yaw=Math.atan2(d.x,d.z); this.pitch=.1; this.yv=this.pv=this.dodge=this.hold=this.roll=0; this.n.copy(P.up); this.look.copy(P.pos).y+=1.25; const f=this.from; this.from=null; for(let i=0;i<50;i++) this.follow(.05); this.from=f; },
-  /* กล้องถอยไปทาง d ได้ไกลแค่ไหนก่อนชนอะไร (r = ระยะเผื่อ) */
-  clear(p,d,max,r){ let t=.35; const q=V(); for(let i=0;i<24&&t<max;i++){ q.copy(p).addScaledVector(d,t); let m=1e9; for(const s of surfs) m=Math.min(m,s.dist(q)); if(m<r*Math.min(1,.45+t*.25)) return t; t+=Math.max(.12,m-r*.5); } return max; },
-  ways:[[0,0],[.5,0],[-.5,0],[1,0],[-1,0],[0,-.55],[0,.5],[.7,-.5],[-.7,-.5]],
+  /* นิ้วลาก (หน่วย = จุดบนจอสูง 400): หมุนตามแบบนุ่ม ปล่อยแล้วไหลต่อนิดเดียว จากนั้นกล้องอัตโนมัติไม่ยุ่ง 2.5 วิ */
+  drag(dx,dy){ this.px-=dx*.0082; this.py-=dy*.006; this.vx-=dx*.0082; this.vy-=dy*.006; this.hold=2.5; this.ease=0; this.yv=this.pv=0; },
+  fling(){ this.px+=clamp(this.sx||0,-7,7)*.075; this.py+=clamp(this.sy||0,-4,4)*.05; this.sx=this.sy=0; },
+  hand(dt){ const g=damp(18,dt); this.sx=lerp(this.sx||0,this.vx/Math.max(dt,.001),damp(20,dt)); this.sy=lerp(this.sy||0,this.vy/Math.max(dt,.001),damp(20,dt)); this.vx=this.vy=0; const k=damp(26,dt); this.yaw+=this.px*k; this.px-=this.px*k; const p=this.pitch+this.py*k; this.pitch=clamp(p,-1.2,1.05); this.py-=this.py*k; if(p!==this.pitch) this.py=0; },
+  snap(){ const d=G.pos.clone().sub(P.pos); this.yaw=Math.atan2(d.x,d.z); this.pitch=-.15; this.yv=this.pv=this.dodge=this.hold=this.roll=this.px=this.py=this.want=0; this.ease=1; this.n.copy(P.up); this.look.copy(P.pos).y+=1.25; const f=this.from; this.from=null; for(let i=0;i<50;i++) this.follow(.05); this.from=f; },
+  /* กล้องถอยไปทาง d ได้ไกลแค่ไหนก่อนชนอะไร (r = ระยะเผื่อ, hardOnly = นับแต่ของแข็งในฉาก ไม่นับยักษ์) */
+  clear(p,d,max,r,hardOnly){ let t=.35; const q=V(); for(let i=0;i<24&&t<max;i++){ q.copy(p).addScaledVector(d,t); let m=1e9; for(const s of surfs) if(!hardOnly||!s.giant) m=Math.min(m,s.dist(q)); if(hardOnly) m=Math.min(m,this.house(q)); if(m<r*Math.min(1,.45+t*.25)) return t; t+=Math.max(.12,m-r*.5); } return max; },
+  house(q){ let m=1e9; if(q.y<8&&(!Open.on||Open.vil)) for(const h of World.houses) if(h.alive){ const x=q.x-h.pos.x, z=q.z-h.pos.z; m=Math.min(m,Math.max(Math.sqrt(x*x+z*z)-3.5*h.s,q.y-6.2*h.s)); } return m; },
+  ways:[[0,0],[.5,0],[-.5,0],[.8,0],[-.8,0],[0,-.5],[0,.45],[.6,-.4],[-.6,-.4]],
   at(yaw,pitch){ return V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)); },
-  follow(dt){ this.hold-=dt; const v=P.vel, sp=P.speed, toG=Pack.frame(add(G.pos,UP,G.dead?1:G.B.torso.b.y*.8).sub(P.pos)), on=P.mode==='body', air=P.mode==='air', hr=P.mode==='horse', gh=flat(toG).length(), s=G.s; let want; this.n.lerp(P.up,damp(4,dt));
-    if(on){ want=this.n.clone().multiplyScalar(-.85).addScaledVector(unit(P.tv,V()).multiplyScalar(sm(1,9,sp)),.75); if(this.n.y>.5) want.addScaledVector(flat(this.dir()).normalize(),.9*sm(.5,.8,this.n.y)).addScaledVector(UP,.1); }
-    else { want=unit(flat(toG)).addScaledVector(flat(v),air?1/22:hr?1/26:1/40); want.y=clamp(toG.y/Math.max(8,gh),-.9,.85)*.55+(air?clamp(v.y/60,-.35,.25):0)-.06; if(flat(want).length()<.25) want=this.dir(); }
-    if(P.lunge) want=unit(P.lunge.w.pos.clone().sub(P.pos)); want=unit(want,this.dir()); const hz=Math.hypot(want.x,want.z);
-    const q=sm(4,46,sp)*(hr?.35:1), far=sm(1,11,sp), tall=on||G.dead?0:sm(.45,1.1,(G.B.head.b.y-1)/Math.max(4,gh)); let dist=lerp(lerp(TUNE.camIdle,TUNE.camRun,far),TUNE.camMax,q)+s*(P.mode==='held'?2.2:.35)+(hr?1:0), fov=lerp(lerp(TUNE.fovIdle+8*tall,TUNE.fovRun,far),TUNE.fovMax,q)+Pack.wide; if(P.charging){ fov-=7*P.charge; dist-=.9*P.charge; } this.fov=lerp(this.fov,fov,damp(fov>this.fov?5:2.6,dt));
-    const c=add(add(P.pos,P.up,1.25),v,.035*sm(2,9,this.dist)); this.look.lerp(c,damp(13,dt)); const slack=clamp(this.dist*.26,.35,3); if(this.look.distanceTo(c)>slack) this.look.sub(c).setLength(slack).add(c);
-    // เลือกมุมที่เห็นตัวเอง ถ้ามีแขนขามาบัง ให้อ้อมไปด้านที่โล่งกว่า
-    let ty=hz>.12?Math.atan2(want.x,want.z):this.yaw, tp=clamp(Math.asin(clamp(want.y,-1,1)),on?-1.05:-.8,.75); if(P.mode==='ground'||hr) tp=Math.min(tp,Math.asin(clamp((this.look.y-.55)/dist,-1,1)));
-    let bs=-9,bo=0; this.ways.forEach(([y,x],i)=>{ const sc=this.clear(this.look,this.at(ty+y,clamp(tp+x,-1.25,1.1)).negate(),dist,.7)/dist-Math.hypot(y,x)*.28+(i===this.dodge?.15:0); if(sc>bs){ bs=sc; bo=i; } }); this.dodge=bo; ty+=this.ways[bo][0]; tp=clamp(tp+this.ways[bo][1],-1.25,1.1);
-    // สปริงหมุนกล้อง: เร่งและเบรกนุ่ม มีเพดานความเร็ว ไม่สะบัด
-    let e=wrap(ty-this.yaw); if(Math.abs(e)>2.6&&Math.abs(this.yv)>.3) e=Math.abs(e)*Math.sign(this.yv); const w=3.4*(P.charging?.45:1)*(P.lunge?1.6:1)*(on||air?1:Math.max(.25,sm(.4,2.2,gh/s))), cap=P.lunge?4:2.7;
-    if(this.hold>0){ this.yv=this.pv=0; } else { const wy=w*Math.sqrt(sm(.12,.5,hz)); this.yv=clamp((this.yv+e*wy*wy*dt)/(1+2*w*dt),-cap,cap); this.pv=clamp((this.pv+(tp-this.pitch)*w*w*dt)/(1+2*w*dt),-cap*.7,cap*.7); this.yaw+=this.yv*dt; this.pitch+=this.pv*dt; }
-    // ถอยกล้องออก: ชนแล้วขยับเข้าทันที โล่งแล้วค่อยถอยกลับ
-    const back=V(), place=l=>{ back.copy(this.look).addScaledVector(this.dir(),-l); back.y=Math.max(.5,back.y); return back; }; place(dist).sub(this.look); const full=back.length(), bd=back.clone().multiplyScalar(1/full), keep=Math.min(full,P.mode==='ground'||hr?2.6:4.4+s*.16), soft=Math.max(keep,this.clear(this.look,bd,full,.7)), hard=Math.max(keep,this.clear(this.look,bd,full,.4)-.05); this.dist=Math.min(hard,lerp(this.dist,soft,damp(soft<this.dist?9:2.6,dt)));
-    const pos=add(this.look,bd,this.dist), nn=V(); for(let k=0;k<3;k++){ let m=.32,b=null; for(const f of pillars){ const x=f.dist(pos); if(x<m){ m=x; b=f; } } if(!b) break; b.dist(pos,nn); pos.addScaledVector(nn,.34-m); } pos.y=Math.max(.45,pos.y); cam.position.copy(pos); G.seeThrough(this.look,pos,dt);
-    // เงยให้เห็นหัวยักษ์ โดยตัวเองยังอยู่ล่างจอ
-    const aim=bd.clone().negate(), ap=Math.asin(clamp(aim.y,-1,1)), half=this.fov*Math.PI/360, hd=G.B.head.b.clone().sub(pos), he=Math.atan2(hd.y+.9*s,flat(hd).length()), mxl=Math.atan((on?0:air?.25:.56)*Math.tan(half)); this.lift=lerp(this.lift,G.dead?0:clamp(he-ap-half*.8,0,mxl)*sm(-.2,.4,flat(hd).normalize().dot(flat(aim).normalize())),damp(3,dt));
-    const lat=v.dot(V(-Math.cos(this.yaw),0,Math.sin(this.yaw))); this.roll=lerp(this.roll,clamp(lat*.006,-.2,.2)*(air?1:.4),damp(4,dt)); cam.up.set(0,1,0); cam.lookAt(add(pos,this.at(Math.atan2(aim.x,aim.z),Math.min(1.45,ap+this.lift)),8)); cam.rotateZ(-this.roll);
+  follow(dt){ this.hold-=dt; const v=P.vel, sp=P.speed, free=Open.idle, toG=free?this.at(this.yaw,0).multiplyScalar(70):Pack.frame(add(G.pos,UP,G.dead?1:G.B.torso.b.y*.8).sub(P.pos)), on=P.mode==='body', air=P.mode==='air', hr=P.mode==='horse', gh=flat(toG).length(), s=free?1:G.s, rope=!!P.roping; this.n.lerp(P.up,damp(3,dt)); this.hand(dt);
+    const man=this.hold>0||input.R?.k==='look'; if(input.R?.k==='look') this.hold=2.5; if(!man&&this.ease<1&&sp>1) this.ease=Math.min(1,this.ease+dt/1.6);
+    // 1 อยากมองไปทางไหน: dz = ช่วงที่ยอมให้เอียงได้โดยไม่หมุน จะได้ไม่เวียนหัวตอนวิ่งวน
+    let want, dz=.24, gain=2.3, cap=1.6;
+    if(on){ const up=this.n.y; want=this.n.clone().multiplyScalar(-1).addScaledVector(unit(P.tv,V()).multiplyScalar(sm(1,9,sp)),.4); want.y-=.12; if(up>.45) want.addScaledVector(flat(this.dir()).normalize(),1.1*sm(.45,.8,up)).addScaledVector(UP,.35*sm(.45,.8,up)); dz=.45; gain=1.9; cap=1.7; }
+    else if(free){ const h=flat(v), l=h.length(), e=l>.5?wrap(Math.atan2(h.x,h.z)-this.yaw):0; want=this.at(this.yaw+(Math.abs(e)>2.4?0:e),0); want.y=air?clamp(v.y/60,-.3,.15)-.1:-.17; dz=.06; gain=(hr?1.5:1)*sm(1,9,l); cap=1.5; }
+    else { want=unit(flat(toG)).addScaledVector(flat(v),air?1/40:0); want.y=air?clamp(toG.y/Math.max(8,gh),-.9,.6)*.45+clamp(v.y/60,-.3,.12)-.12:-.17-.05*sm(1.5,4,s); if(flat(want).length()<.25) want=this.dir(); gain*=on||air?1:Math.max(.15,sm(.4,2.2,gh/s)); if(rope){ gain=3; cap=2.2; } }
+    if(P.lunge){ want=unit(P.lunge.w.pos.clone().sub(P.pos)); want.y=clamp(want.y,-.75,.45); gain=2.6; cap=2.2; } want=unit(want,this.dir()); const hz=Math.hypot(want.x,want.z);
+    // 2 ระยะ: ใกล้ยักษ์ตัวใหญ่ถอยออกและยกสูงขึ้น
+    const q=sm(6,46,sp)*(hr?.35:1), far=sm(1,11,sp), tall=on||G.dead||free?0:sm(.45,1.1,(G.B.head.b.y-1)/Math.max(4,gh)), big=Math.min(s,4); let dist=lerp(lerp(TUNE.camIdle,TUNE.camRun,far),TUNE.camMax,q)+(free?0:P.mode==='held'?s*2.2:on?1.2+big*1.05:big*(.35+.55*tall))+(hr?1.2:0)+(rope?3:0), fov=lerp(lerp(TUNE.fovIdle+8*tall,TUNE.fovRun,far),TUNE.fovMax,q)+Pack.wide; if(P.charging){ fov-=5*P.charge; dist-=.6*P.charge; } this.fov=lerp(this.fov,fov,damp(fov>this.fov?4:2.2,dt));
+    const c=add(add(P.pos,P.up,1.25),v,.035*sm(2,9,this.dist)); this.look.lerp(c,damp(13,dt)); const slack=clamp(this.dist*.2,.35,2.2); if(this.look.distanceTo(c)>slack) this.look.sub(c).setLength(slack).add(c);
+    let ty=hz>.12?Math.atan2(want.x,want.z):this.yaw, tp=clamp(Math.asin(clamp(want.y,-1,1)),on?-.95:-.8,on?.7:.5);
+    // 3 โดนบังนานเกินครึ่งวิ ค่อยอ้อมไปด้านที่โล่งกว่า (ระหว่างนั้นช่องมองทะลุช่วยอยู่แล้ว)
+    if(!man&&(this.dn-=dt)<=0){ this.dn=.12; let bs=-9,bo=0; const D=Math.min(dist,14); this.ways.forEach(([y,x],i)=>{ const sc=this.clear(this.look,this.at(ty+y,clamp(tp+x,-1.2,1)).negate(),D,.7)/D-Math.hypot(y,x)*.34+(i===this.dodge?.22:0); if(sc>bs){ bs=sc; bo=i; } }); if(bo===this.dodge) this.want=0; else if((this.want+=.12)>.45){ this.dodge=bo; this.want=0; } }
+    if(!on||hz>.3) ty+=this.ways[this.dodge][0]; tp=clamp(tp+this.ways[this.dodge][1],-1.15,1);
+    // 4 หมุนเอง: เร่งและเบรกนุ่ม มีเพดานความเร็ว ใกล้พอแล้วหยุด
+    let e=wrap(ty-this.yaw); if(Math.abs(e)>2.7&&Math.abs(this.yv)>.2) e=Math.abs(e)*Math.sign(this.yv); const out=Math.sign(e)*Math.max(0,Math.abs(e)-dz)+e*.12, k=this.ease*this.ease;
+    if(man){ this.yv*=1-damp(20,dt); this.pv=0; } else { const tv=clamp(out*gain*Math.sqrt(sm(.12,.5,hz)),-cap,cap)*k; this.yv+=(tv-this.yv)*damp(5,dt); this.pv+=(clamp((tp-this.pitch)*2.2,-1,1)*k-this.pv)*damp(6,dt); this.yaw+=this.yv*dt; this.pitch+=this.pv*dt; }
+    // 5 ถอยกล้องออก: เสา บ้าน เนิน ดันกล้องเข้ามา แขนขายักษ์ไม่ดันแต่จะโปร่งแทน
+    const back=V(), place=l=>{ back.copy(this.look).addScaledVector(this.dir(),-l); back.y=Math.max(.6,back.y); return back; }; place(dist).sub(this.look); const full=back.length(), bd=back.clone().multiplyScalar(1/full), keep=Math.min(full,4.6), soft=Math.max(keep,this.clear(this.look,bd,full,.8,true)); this.dist=lerp(this.dist,soft,damp(soft<this.dist?11:2.2,dt)); this.dist=Math.min(this.dist,full);
+    const pos=add(this.look,bd,this.dist), nn=V(); for(let k=0;k<3;k++){ let m=.5,b=null; for(const f of surfs) if(!f.giant){ const x=f.dist(pos); if(x<m){ m=x; b=f; } } if(!b) break; b.dist(pos,nn); pos.addScaledVector(nn,.52-m); } pos.y=Math.max(.5,pos.y); cam.position.copy(pos); this.block(pos,dt);
+    // 6 เงยให้เห็นหัวยักษ์ โดยตัวเองอยู่ช่วงล่างของจอเสมอ
+    const aim=bd.clone().negate(), ap=Math.asin(clamp(aim.y,-1,1)), half=this.fov*Math.PI/360, hd=G.B.head.b.clone().sub(pos), he=Math.atan2(hd.y+.9*s,flat(hd).length()), near=clamp((this.dist-2)/5.5,.3,1), low=k=>Math.atan(k*near*Math.tan(half)), see=free?0:sm(-.2,.4,flat(hd).normalize().dot(flat(aim).normalize()));
+    if(man){ const x=Math.max(0,this.pitch-ap-.02); if(x>0||this.up_) this.lift=lerp(this.lift,clamp(x+low(.25),low(.1),low(.8)),damp(9,dt)); this.up_=x>0; } else this.lift=lerp(this.lift,G.dead?0:clamp((he-ap-half*.8)*see,low(on?.12:air?.16:.26),low(on?.3:air?.42:.6)),damp(2.6,dt)*(.15+.85*k));
+    const lat=v.dot(V(-Math.cos(this.yaw),0,Math.sin(this.yaw))); this.roll=lerp(this.roll,clamp(lat*.004,-.12,.12)*(air?1:.3)*(man?.3:1),damp(4,dt)); cam.up.set(0,1,0); cam.lookAt(add(pos,this.at(Math.atan2(aim.x,aim.z),Math.min(1.45,ap+this.lift)),8)); cam.rotateZ(-this.roll);
     if(this.from){ const o=this.from; o.t+=dt/.8; const k=sm(0,1,o.t); cam.position.lerpVectors(o.p,cam.position.clone(),k); cam.quaternion.copy(o.q.clone().slerp(cam.quaternion,k)); if(cam.fov!==this.fov||k<1){ cam.fov=lerp(o.f,this.fov,k); cam.updateProjectionMatrix(); } if(k>=1) this.from=null; const f=this.fov; this.fov=cam.fov; this.finish(dt); this.fov=f; return; }
     this.finish(dt); },
+  /* มีอะไรคั่นกลางไหม: ยักษ์ทุกตัวโปร่งทั้งท่อน ของอื่นเปิดช่องมองทะลุให้กว้างขึ้น */
+  block(pos,dt){ let hit=false; for(const g of Pack.list.length?Pack.list:[G]) if(!g.dummy&&!g.dead) hit=g.seeThrough(this.look,pos,dt)||hit; if(!hit){ const d=pos.clone().sub(this.look), l=d.length(); hit=this.clear(this.look,d.multiplyScalar(1/l),l,.3,true)<l-.1; } this.cT=hit?.35:Math.max(0,(this.cT||0)-dt); Cut.cover=this.cT>0?1:0; },
   dir(){ return V(Math.sin(this.yaw)*Math.cos(this.pitch),Math.sin(this.pitch),Math.cos(this.yaw)*Math.cos(this.pitch)); },
   shot(pos,look,fov,dt,k){ if(k===undefined) cam.position.copy(pos); else cam.position.lerp(pos,damp(k,dt)); cam.position.y=Math.max(.5,cam.position.y); cam.up.set(0,1,0); cam.lookAt(look); this.fov=fov; this.finish(dt); },
-  finish(dt){ this.tr=Math.max(0,this.tr-dt*1.6); const a=this.tr*this.tr*(calm?.2:1); if(a>0){ cam.rotateX(Math.sin(rt*71)*.03*a); cam.rotateY(Math.sin(rt*83+1)*.03*a); cam.rotateZ(Math.sin(rt*59+2)*.025*a); } if(Math.abs(cam.fov-this.fov)>.02){ cam.fov=this.fov; cam.updateProjectionMatrix(); } } };
+  finish(dt){ this.tr=Math.max(0,this.tr-dt*1.6); const a=this.tr*this.tr*(calm?.2:1); if(a>0){ cam.rotateX(Math.sin(rt*71)*.03*a); cam.rotateY(Math.sin(rt*83+1)*.03*a); cam.rotateZ(Math.sin(rt*59+2)*.025*a); } if(Math.abs(cam.fov-this.fov)>.02){ cam.fov=this.fov; cam.updateProjectionMatrix(); } Cut.update(dt); } };
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* เส้นลม */
 const wind=(()=>{ const N=46,g=new T.BufferGeometry(),p=new Float32Array(N*6),q=Array.from({length:N},()=>V(rnd(-9,9),rnd(-6,6),rnd(-14,14))); g.setAttribute('position',new T.BufferAttribute(p,3)); const m=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,fog:false}), o=new T.LineSegments(g,m); o.frustumCulled=false; scene.add(o);
@@ -485,13 +520,17 @@ const input={ stick:{x:0,y:0}, L:null, R:null, ids:new Map(), keys:{},
   flick(o,dx,dy,l){ if(o.k==='charge'){ P.charging=false; P.charge=0; } o.k='swipe'; P.swipe(dx/l,-dy/l); },
   move(e){ const p=this.pt(e); if(state==='play'&&!this.L&&this.ids.has(e.pointerId)&&this.R?.id!==e.pointerId&&p.x<view.w*.45) this.L={id:e.pointerId,sx:p.x,sy:p.y}; // นิ้วที่วางรอไว้ก่อนเริ่มด่าน ใช้วิ่งต่อได้เลย
     if(this.L&&this.L.id===e.pointerId){ const o=this.L, R=Math.min(view.h*.125,66); let dx=p.x-o.sx, dy=p.y-o.sy, l=Math.hypot(dx,dy); if(l>R){ o.sx+=dx*(1-R/l); o.sy+=dy*(1-R/l); dx*=R/l; dy*=R/l; } const dz=R*.12, q=l<=dz?0:Math.min(1,(Math.min(l,R)-dz)/(R*.68-dz))/Math.min(l,R); this.stick.x=dx*q; this.stick.y=-dy*q; } // ขยับนิดเดียวไม่นับ ลากราว 2 ใน 3 = เต็มความเร็ว
-    else if(this.R&&this.R.id===e.pointerId){ const o=this.R, dx=p.x-o.sx, dy=p.y-o.sy, l=Math.hypot(dx,dy), age=this.now(e)-o.t; if(state==='play'){ o.path.push([p.x,p.y,this.now(e)]); if(Weapons.track(o,dx,dy,l,age)){} else if(o.k!=='swipe'&&l>this.flickD()&&age<.3) this.flick(o,dx,dy,l); else if(o.k==='wait'&&age>=.3) this.hold(o); else if(o.k==='charge'&&!Weapons.gesture('drag',{o,dx,dy,mx:p.x-o.x,my:p.y-o.y})) cam3.drag((p.x-o.x)*400/view.h,(p.y-o.y)*400/view.h); } o.x=p.x; o.y=p.y; } },
+    else if(this.R&&this.R.id===e.pointerId){ const o=this.R, dx=p.x-o.sx, dy=p.y-o.sy, l=Math.hypot(dx,dy), age=this.now(e)-o.t; if(state==='play'){ o.path.push([p.x,p.y,this.now(e)]); this.looks(o,dx,dy,l,age); if(Weapons.track(o,dx,dy,l,age)){} else if(o.k==='look') cam3.drag((p.x-o.x)*400/view.h,(p.y-o.y)*400/view.h); else if(o.k!=='swipe'&&l>this.flickD()&&age<.3&&(o.k!=='charge'||this.pace(o)>view.h*.85)) this.flick(o,dx,dy,l); else if(o.k==='wait'&&age>=.3) this.hold(o); else if(o.k==='charge'&&!Weapons.gesture('drag',{o,dx,dy,mx:p.x-o.x,my:p.y-o.y})) cam3.drag((p.x-o.x)*400/view.h,(p.y-o.y)*400/view.h); } o.x=p.x; o.y=p.y; } },
   up(e){ const off=/cancel/.test(e.type); SND.on(); if(!off) this.move(e); this.ids.delete(e.pointerId); if(this.L&&this.L.id===e.pointerId){ this.L=null; this.stick.x=this.stick.y=0; }
     else if(this.R&&this.R.id===e.pointerId){ const o=this.R; this.R=null; if(off){ P.charging=false; P.release(); return; } const dx=o.x-o.sx, dy=o.y-o.sy, l=Math.hypot(dx,dy), age=this.now(e)-o.t; if(state!=='play'){ menuTouch(dx,dy); return; }
-      if(Weapons.track(o,dx,dy,l,age,true)){ P.release(); return; }
+      if(Weapons.track(o,dx,dy,l,age,true)){ P.release(); return; } if(o.k==='look'){ cam3.fling(); P.release(); done('look'); return; }
       if(o.k!=='swipe'&&l>this.flickD()*.55&&l/Math.max(age,.02)>view.h&&age<.3) this.flick(o,dx,dy,l); // ปัดสั้นแต่ไว ก็นับเป็นปัด
-      if(o.k==='swipe') P.release(); else P.strike(o.k==='charge'&&age>.2?P.charge:0); } },
-  tick(){ const o=this.R; if(state==='play'){ if(o) Weapons.tick(o,this.now()); if(o&&o.k==='wait'&&this.now()-o.t>.17&&Math.hypot(o.x-o.sx,o.y-o.sy)<this.flickD()) this.hold(o); else if((o&&o.k==='charge'||this.keys.j)&&!P.charging&&P.hurtT<=0&&!P.lunge&&!Weapons.noCharge()) P.charging=true; // โดนตีแล้วนิ้วยังกดอยู่ ชาร์จต่อเอง
+      if(o.k==='charge') cam3.fling(); if(o.k==='swipe') P.release(); else P.strike(o.k==='charge'&&age>.2?P.charge:0); } },
+  /* ความเร็วนิ้วช่วงท้าย (จุดต่อวินาที) */
+  pace(o){ const a=o.path, e=a[a.length-1], n=a.length, v=(b,m)=>Math.hypot(e[0]-b[0],e[1]-b[1])/Math.max(m,e[2]-b[2]); if(n<2) return 0; let i=n-2; while(i>0&&e[2]-a[i][2]<.05) i--; return Math.max(v(a[i],.012),v(a[n-2],.018)); },
+  /* ลากช้าก่อนเริ่มชาร์จ = หันกล้อง ถ้าเริ่มช้าแล้วสะบัดทันทีก็ยังนับเป็นปัด */
+  looks(o,dx,dy,l,age){ if(P.mode==='held') return; if(!o.mt&&l>6) o.mt=age; if(o.k==='charge'&&o.mt<.15&&age<.4&&l>this.flickD()*.6&&this.pace(o)<view.h*.85&&P.weapon!=='wings'&&!Weapons.S.swap&&!Weapons.S.pull&&!Weapons.wantsFan(dx,dy)){ P.charging=false; P.charge=0; o.k='look'; } if(o.k==='wait'&&o.path.length>2&&l>this.flickD()*.6&&l/Math.max(age,.02)<view.h*.95&&this.pace(o)<view.h*.85&&!Weapons.wantsFan(dx,dy)){ o.k='look'; cam3.drag((o.x-o.sx)*400/view.h,(o.y-o.sy)*400/view.h); } else if(o.k==='look'&&age<.24&&l>this.flickD()&&this.pace(o)>view.h*1.7) o.k='wait'; },
+  tick(){ const o=this.R; if(state==='play'){ if(o) Weapons.tick(o,this.now()); if(o&&o.k==='wait'&&this.now()-o.t>.17&&Math.hypot(o.x-o.sx,o.y-o.sy)<this.flickD()){ const l=Math.hypot(o.x-o.sx,o.y-o.sy); if(l>this.flickD()*.3&&P.mode!=='held'&&this.now()-o.path[o.path.length-1][2]<.08&&!Weapons.wantsFan(o.x-o.sx,o.y-o.sy)) o.k='look'; else this.hold(o); } else if((o&&o.k==='charge'||this.keys.j)&&!P.charging&&P.hurtT<=0&&!P.lunge&&!Weapons.noCharge()) P.charging=true; // โดนตีแล้วนิ้วยังกดอยู่ ชาร์จต่อเอง
       if(P.can('god')&&P.charging&&P.mode!=='ground'&&P.charge>.3) done('god'); }
     const k=this.keys; if(!this.L&&(this.kb||k.w||k.a||k.s||k.d)){ const x=(k.d?1:0)-(k.a?1:0), y=(k.w?1:0)-(k.s?1:0), l=Math.hypot(x,y)||1; this.stick.x=x/l; this.stick.y=y/l; this.kb=!!(x||y); } },
   clear(){ this.L=this.R=null; this.stick.x=this.stick.y=0; if(P){ P.charging=false; P.release(); } },

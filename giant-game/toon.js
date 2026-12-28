@@ -38,8 +38,8 @@ void main(){ gl_FragColor=vec4(uC,uO);
 #include <colorspace_fragment>
 #include <fog_fragment>
 }`;
-  function lineMat(k,slots,inst,ray){ const K=KIND[k], hero=k==='hero'; const m=new T.ShaderMaterial({ vertexShader:VS(slots,inst), fragmentShader:FS, side:T.BackSide, fog:true, transparent:hero, depthWrite:!ray&&!hero, depthFunc:ray?T.GreaterDepth:T.LessEqualDepth,
-      uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog), uW:{value:0}, uPull:{value:ray?.12:K.pull}, uClamp:{value:new T.Vector2(0,ray?0:9)}, uRoot:{value:new T.Matrix4()}, uC:{value:new T.Color(ray?HERO.main:K.col)}, uO:{value:ray?.6:1}, ...(slots?{uS:{value:new Float32Array(slots*12)}}:{})} });
+  function lineMat(k,slots,inst,ray){ const K=KIND[k], hero=k==='hero'; const m=new T.ShaderMaterial({ vertexShader:VS(slots,inst), fragmentShader:hero?FS:FS.replace('void main(){',Cut.pars+'void main(){'+Cut.main), side:T.BackSide, fog:true, transparent:hero, depthWrite:!ray&&!hero, depthFunc:ray?T.GreaterDepth:T.LessEqualDepth,
+      uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog), ...(hero?{}:Cut.uni), uW:{value:0}, uPull:{value:ray?.12:K.pull}, uClamp:{value:new T.Vector2(0,ray?0:9)}, uRoot:{value:new T.Matrix4()}, uC:{value:new T.Color(ray?HERO.main:K.col)}, uO:{value:ray?.6:1}, ...(slots?{uS:{value:new Float32Array(slots*12)}}:{})} });
     if(hero){ m.stencilWrite=true; m.stencilRef=1; m.stencilFunc=T.NotEqualStencilFunc; m.stencilZPass=T.ReplaceStencilOp; } m.px=K.px; return m; }
   const begin=(m,cm)=>{ m.uniforms.uW.value=m.px*2*Math.tan(cm.fov*Math.PI/360)/(view.h||400); m.uniformsNeedUpdate=true; };
 
