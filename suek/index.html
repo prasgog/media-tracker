@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ศึกเจ้าพระยา</title>
+<meta name="claude:search" content="A 3D Thai war game for phones, played in landscape. The player is a general in an imaginary Ayutthaya-like kingdom, leading foot, horse, boat and elephant units with slow directional sword fighting: parry, feint and stab through gaps in armour. Stylised low-poly, with side quests, folk-tale characters and four endings. Action game, sword fighting, elephant duel.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=Sarabun:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/utils":"./vendor/BufferGeometryUtils.js"}}</script>
+</head><body>
+<div id="stage">
+ <canvas id="cv"></canvas>
+ <div id="hurt"></div><div id="fade"></div>
+ <div id="hud" hidden>
+  <div id="body"><svg viewBox="0 0 40 72" aria-hidden="true"><circle id="b-head" cx="20" cy="9" r="7"/><rect id="b-torso" x="12" y="18" width="16" height="24" rx="4"/><rect id="b-armR" x="4" y="19" width="6" height="22" rx="3"/><rect id="b-armL" x="30" y="19" width="6" height="22" rx="3"/><rect id="b-legR" x="12" y="44" width="7" height="25" rx="3"/><rect id="b-legL" x="21" y="44" width="7" height="25" rx="3"/></svg>
+   <div class="bars"><label>แรง<i><b id="stam"></b></i></label><label>ทรงตัว<i><b id="bal"></b></i></label></div></div>
+  <div id="obj"></div><div id="banner"><span id="mA"></span><i></i><span id="mE"></span></div>
+  <div id="note"></div><div id="mark"><b></b><span></span></div>
+  <div id="threat"></div><div id="ret"></div><div id="gapdots"></div>
+  <div id="stick"><i></i></div>
+  <button id="bPause" class="rb" aria-label="หยุด">พัก</button><button id="bView" class="rb">มุมมอง</button>
+  <button id="bOrder" class="rb">สั่งทัพ</button><button id="bMount" class="rb">ลง</button><button id="bHeal" class="rb">พันแผล</button>
+  <button id="bTarget" class="rb">เปลี่ยนเป้า</button><button id="bTaunt" class="rb">ชูหัว</button>
+  <button id="bAct"></button><button id="bGuard" class="big"><span>ปัด</span></button><button id="bThrust" class="big"><span>แทง</span></button>
+  <div id="orders" hidden></div>
+ </div>
+ <div id="say" hidden><b></b><p></p><small>แตะเพื่อไปต่อ</small></div>
+ <div id="choice" hidden></div>
+ <div id="panel"></div>
+ <div id="load"><p>กำลังปลุกทัพ</p></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body></html>
