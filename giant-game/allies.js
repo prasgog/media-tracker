@@ -3,13 +3,13 @@
    สมองอยู่ใน update() ท่าทางคิดครั้งเดียวต่อภาพใน draw() ทั้งสามคนวาดด้วยสองคำสั่งวาด */
 const ALLY={ cap:[1,2,2,2], first:14, gap:22, run:10.5, chip:.004, chipFloor:.5, bait:4.5, baitCd:17, open:40, stun:2, reviveR:2.7, reviveT:1.1, selfUp:32, heal:30, healCd:26, heals:3, stockCd:34, dodge:.72, big:1.14,
   who:{ bow:{ n:'ไผ่', hi:'ไผ่มาช่วยแล้ว! ธนูล่อสายตามันได้', c:[0x5fae3a,0x2f5d2c,0xe8b88a,0xffd84a,0x7a4a22] },
-    rope:{ n:'ป่าน', hi:'ป่านมาช่วยแล้ว! เชือกดึงขามันให้เซ', c:[0x3f6fe0,0x22336e,0xb87850,0xffffff,0xf0d890] },
-    port:{ n:'บุญหาบ', hi:'บุญหาบมาช่วยแล้ว! มีทั้งยาและของ', c:[0xe85a9a,0x6a2f6a,0xd89a70,0xfff2d0,0xffc23a] } } };
+    rope:{ n:'ป่าน', hi:'ป่านมาช่วยแล้ว! เชือกดึงขามันให้เซ', c:[0xff8a1e,0xa8481a,0xc88a60,0xffe14d,0xf7e2a0] },
+    port:{ n:'บุญหาบ', hi:'บุญหาบมาช่วยแล้ว! มีทั้งยาและของ', c:[0xe85a9a,0x6a2f6a,0xd89a70,0xffdc8a,0xffc23a] } } };
 const Allies=(()=>{
   const NB=29, NG=72, body=new T.InstancedMesh(BOX,mat(0xffffff),NB*3), glo=new T.InstancedMesh(BOX,glow(0xffffff,{fog:false}),NG), m0=new T.Matrix4().makeScale(0,0,0), mM=new T.Matrix4(), mI=new T.Matrix4(), mT=new T.Matrix4(), q0=new T.Quaternion(), q1=new T.Quaternion(), eu=new T.Euler(0,0,0,'YXZ'), sc=V(), col=new T.Color();
   for(const o of [body,glo]){ o.frustumCulled=false; o.visible=false; for(let i=0;i<o.count;i++){ o.setMatrixAt(i,m0); o.setColorAt(i,col.set(0xffffff)); } scene.add(o); } body.castShadow=body.receiveShadow=true; body.name='allies';
   const v1=V(), v2=V(), v3=V(), v4=V(), v5=V(), v6=V(), v7=V(), sp3=(x,y,z)=>new Spring(V(x,y,z));
-  let list=[], shots=[], fT=0, gap=0, cue={}, openT=0, last=0, said={}, lastSay=-99, queue=null, drawn=0, healN=0, tipT=0;
+  let list=[], shots=[], fT=0, gap=0, cue={}, openT=0, last=0, said={}, lastSay=-99, queue=null, drawn=0, inked=false, healN=0, tipT=0;
   const stat={ chip:0, bait:0, open:0, heal:0, stock:0, down:0, revive:0, self:0, dodge:0, launch:0, came:[] };
   const hyp=(x,z)=>Math.sqrt(x*x+z*z), fdist=(a,b)=>hyp(a.x-b.x,a.z-b.z), giants=()=>Pack.list.filter(g=>!g.dead&&!g.dummy);
   /* พูดเมื่อช่องข้อความว่างเท่านั้น ไม่ทับคำเตือน */
@@ -162,12 +162,12 @@ const Allies=(()=>{
   const show=()=>/^(play|lost)$/.test(state)&&!Open.on;
   function draw(){ const vis=list.length>0&&show(); body.visible=vis; if(!vis){ glo.visible=false; drawn=time; return; } const dt=clamp(time-drawn,0,.05); if(dt<=0) return; drawn=time; gi=0; for(const a of list) pose(a,dt);
     for(const s of shots){ const k=clamp(cam.position.distanceTo(s.p)*.012,.6,2); if(s.k==='arrow'){ v1.copy(s.p).addScaledVector(s.d,-1.5*k); gseg(v1,s.p,.07*k,s.big?0xc8ff5a:0xfff6dc); if(s.big){ v2.copy(v1).addScaledVector(s.d,-3*k); gseg(v2,v1,.035*k,0x9be04a); } } else { q1.setFromEuler(eu.set(s.t*9,s.t*5,0)); gbox(s.p.x,s.p.y,s.p.z,q1,.24*k,.32*k,.24*k,s.k==='heal'?0x7dff9a:s.k==='stake'?0xffc23a:0xf4fbff); } }
-    body.instanceMatrix.needsUpdate=true; for(let i=list.length*NB;i<NB*3;i++) body.setMatrixAt(i,m0); glo.count=Math.max(1,gi); glo.visible=gi>0; if(gi>0){ glo.instanceMatrix.needsUpdate=true; glo.instanceColor.needsUpdate=true; } }
+    body.instanceMatrix.needsUpdate=true; glo.count=Math.max(1,gi); glo.visible=gi>0; if(gi>0){ glo.instanceMatrix.needsUpdate=true; glo.instanceColor.needsUpdate=true; } }
   { const f=scene.onBeforeRender; scene.onBeforeRender=function(...a){ f.apply(this,a); draw(); }; }
 
   return { get list(){ return list; }, get shots(){ return shots; }, stat, call, draw, hurt, launch, chip,
-    setup(){ for(const g of Pack.list) g.bait=null; list=[]; shots=[]; fT=0; gap=0; cue={}; openT=8; said={}; lastSay=-99; queue=null; healN=0; tipT=0; Object.assign(stat,{chip:0,bait:0,open:0,opens:[],heal:0,stock:0,down:0,revive:0,self:0,dodge:0,launch:0,came:[]}); body.visible=glo.visible=false; drawn=time; },
-    update(dt){ if(state==='lost'){ for(const a of list) if(a.st==='fly'||a.st==='in') step(a,dt); return; } if(state!=='play'||Open.on||!P||!G||G.dummy) return; cues(dt); if(!list.length) return; openT-=dt; for(const g of Pack.list) if(g.bait&&(g.bait.t-=dt)<=0) g.bait=null;
+    setup(){ if(!inked){ inked=true; Toon.add(body,'other'); } for(const g of Pack.list) g.bait=null; list=[]; shots=[]; fT=0; gap=0; cue={}; openT=8; said={}; lastSay=-99; queue=null; healN=0; tipT=0; Object.assign(stat,{chip:0,bait:0,open:0,opens:[],heal:0,stock:0,down:0,revive:0,self:0,dodge:0,launch:0,came:[]}); body.visible=glo.visible=false; drawn=time; },
+    update(dt){ body.visible=list.length>0&&show(); body.count=Math.max(1,list.length*NB); if(!body.visible) glo.visible=false; if(Open.on&&list.length){ list=[]; shots=[]; queue=null; for(const g of Pack.list) g.bait=null; } if(state==='lost'){ for(const a of list) if(a.st==='fly'||a.st==='in') step(a,dt); return; } if(state!=='play'||Open.on||!P||!G||G.dummy) return; cues(dt); if(!list.length) return; openT-=dt; for(const g of Pack.list) if(g.bait&&(g.bait.t-=dt)<=0) g.bait=null;
       if(queue){ queue.w-=dt; if(tellT<=.2&&!UI.urgent()){ tell(queue.t,queue.d); lastSay=time; queue=null; } else if(queue.w<=0) queue=null; }
       if(!said.lift){ const b=list.find(a=>a.kind==='port'&&a.st==='go'); if(b&&(tipT+=dt)>7&&P.mode==='ground'&&fdist(b.pos,P.pos)<14) say('เข้าใกล้โล่บุญหาบ แล้วปัดขึ้น จะดีดเราขึ้นฟ้า',2.6,'lift'); }
       for(const a of list) step(a,dt); flyShots(dt); } };
