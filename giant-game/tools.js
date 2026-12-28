@@ -21,7 +21,7 @@ class Strand { constructor(a,b,sag,low){ this.a=a.clone(); this.b=b.clone(); thi
   step(dt,g,free){ const o=this.o,v=this.v; if(free){ for(let i=0;i<WN;i++){ v[i].y-=20*dt; v[i].multiplyScalar(1-1.5*dt); const x=this.x[i].addScaledVector(v[i],dt); if(x.y<.08){ x.y=.08; v[i].multiplyScalar(.3); } } return; }
     const k=this.at>=0?6:45, c=1400; for(let i=1;i<WN-1;i++) if(i!==this.at) v[i].addScaledVector(o[i],-(k+2*c)*dt).addScaledVector(o[i-1],c*dt).addScaledVector(o[i+1],c*dt).multiplyScalar(1-4*dt); for(let i=1;i<WN-1;i++) if(i!==this.at) o[i].addScaledVector(v[i],dt); this.rest(g); }
   /* จุดบนเส้นที่ใกล้ p ที่สุด (สัดส่วน 0..1) */
-  near(p){ const d=Segs.s.subVectors(this.b,this.a), u=clamp(Segs.v.subVectors(p,this.a).dot(d)/d.lengthSq(),0,1); return u; }
+  near(p){ const x=this.b.x-this.a.x, z=this.b.z-this.a.z; return clamp(((p.x-this.a.x)*x+(p.z-this.a.z)*z)/(x*x+z*z||1),0,1); }
   y(u){ const q=u*(WN-1), i=Math.min(WN-2,q|0); return lerp(this.x[i].y,this.x[i+1].y,q-i); }
   pluck(u,dv){ const i=clamp(Math.round(u*(WN-1)),1,WN-2); this.v[i].add(dv).clampLength(0,40); } }
 
@@ -55,9 +55,9 @@ const Tools={ webs:[], pinT:0, spare:0, heal:0, webCd:0, bnc:null, told:{}, fill
     let out=flat(n); if(out.lengthSq()<.05) out=flat(at.clone().sub(G.pos)); out=unit(out,G.f); const an=flat(at).addScaledVector(out,at.y*.45+2.2*s), t={o,p:at,bone:b,l:b.local(at),nl:b.local(add(b.a,n)),life:1,grow:0,stake:true,L,sink:1,hits:0,age:0,anchor:an,len0:0,vib:1,rope:new Segs(8,0xf3ead8),peg:mesh(trapGeo,this.mCap)}; t.peg.scale.setScalar(.35+.1*s); traps.push(t); this.ropes.push(t);
     p.does={k:'stake',t:.45}; if(p.pos.distanceTo(p.lastTrap)>3) p.gain(TUNE.flowTrap); p.lastTrap.copy(p.pos); done('trap'); G.addStake(b);
     const c=this.stakes().length; if(c<3) this.once('s'+c,c===1?'ปักหมุดแล้ว มันช้าลง ครบสามตัวจะตรึงมันได้':'อีกตัวเดียว จะตรึงมันได้',2.5); },
-  web(p){ const a=p.surf; if(p.up.y<.45||p.pos.y<a.b.y-.5) return tell('ขึ้นไปยืนบนยอดเสาก่อน ถึงขึงใยได้',1.5); if(p.kit.web<=0) return this.empty('ใย'); if(this.webCd2>0) return; const f=flat(p.camDir().f), s=G.s; let best=null,bs=1e9;
+  web(p){ const a=p.surf; if(p.topS!==a) return tell('ขึ้นไปยืนบนยอดเสาก่อน ถึงขึงใยได้',1.5); if(p.kit.web<=0) return this.empty('ใย'); if(this.webCd2>0) return; const f=flat(p.camDir().f), s=G.s; let best=null,bs=1e9;
     for(const q of pillars){ if(q===a||q.alive===false||this.webs.some(w=>!w.gone&&(w.p===a&&w.q===q||w.p===q&&w.q===a))) continue; const d=flat(q.b.clone().sub(a.b)), l=d.length(); if(l>KIT.webRange) continue; const sc=l*(1.25-.45*d.dot(f)/l); if(sc<bs){ bs=sc; best=q; } }
-    p.kit.web--; this.webCd2=.5; const top=c=>add(c.b,c.y,c.rb*.96), low=c=>c.a.clone().lerp(c.b,clamp((1.1*s-c.a.y)/(c.b.y-c.a.y),.05,.9)), A=top(a), lines=[]; let post=null; if(best){ const B=top(best), D=A.distanceTo(B), a0=low(a), b0=low(best); lines.push(new Strand(A,B,D*.07),new Strand(a0,b0,.12*s,true),new Strand(A,b0,D*.03),new Strand(B,a0,D*.03)); }
+    p.kit.web--; this.webCd2=.5; const top=c=>add(c.top,UP,.15), low=c=>c.a.clone().lerp(c.b,clamp((1.1*s-c.a.y)/(c.b.y-c.a.y),.05,.9)), A=top(a), lines=[]; let post=null; if(best){ const B=top(best), D=A.distanceTo(B), a0=low(a), b0=low(best); lines.push(new Strand(A,B,D*.07),new Strand(a0,b0,.12*s,true),new Strand(A,b0,D*.03),new Strand(B,a0,D*.03)); }
     else { const g=flat(A).addScaledVector(f,clamp(A.y*.8,12,30)).clampLength(0,TUNE.arena-4), h=1.4*s; post=mesh(BOX,this.mStake); post.scale.set(.3+.06*s,h*2,.3+.06*s); post.position.copy(g); g.y=h; lines.push(new Strand(A,g,A.distanceTo(g)*.05),new Strand(low(a),g.clone().setY(.85*s),.1*s,true)); }
     const w={p:a,q:best,lines,post,grow:0,t:0,st:'on',gone:0,seg:new Segs(lines.length*(WN-1)+10,0xf4fbff)}; this.webs.push(w); const on=this.webs.filter(x=>!x.gone); if(on.length>KIT.webMax) this.snap(on[0]); p.gain(TUNE.flowTrap); SND.zip(); p.does={k:'web',t:.45}; done('trap'); this.once('w','ขึงใยแล้ว ยักษ์เดินชนจะพันขา เธอกระโดดเด้งบนใยได้',3); },
   /* ── เท้ายักษ์ลงพื้น / กวาดขา ── */
@@ -72,7 +72,7 @@ const Tools={ webs:[], pinT:0, spare:0, heal:0, webCd:0, bnc:null, told:{}, fill
   popStakes(){ for(const t of this.stakes()){ t.used=true; t.fly=t.nw.clone().multiplyScalar(9).addScaledVector(UP,6); FX.burst(t.p,16,0xf3ead8,10,.28); FX.ring(t.p,.3,3,.3,0xfff0d0); } cam3.shake(.6); SND.thud(1.2); SND.noise(1800,200,.25,.4); },
   update(dt){ if(P.does&&(P.does.t-=dt)<=0) P.does=null; if(this.stakeCd>0) this.stakeCd-=dt; if(this.webCd2>0) this.webCd2-=dt; if(this.webCd>0) this.webCd-=dt; this.updStakes(dt); this.updWebs(dt);
     let m=1-KIT.stakeSlow*this.stakes().filter(t=>t.sink<=0).length; for(const w of this.webs) if(w.st==='tangle') m*=KIT.webSlow; G.slowMul=Math.max(.3,m);
-    const top=P.mode==='body'&&P.surf&&!P.surf.giant&&P.up.y>.8; if(top&&state==='play'&&P.kit.web>0) this.once('top','ยืนบนยอดเสา ปัดลงเพื่อขึงใยดักขายักษ์',3); },
+    if(P.topS&&P.mode==='body'&&state==='play'&&P.kit.web>0) this.once('top','ยืนบนยอดเสา ปัดลงเพื่อขึงใยดักขายักษ์',3); },
   updStakes(dt){ const live=this.stakes(); if(this.pinT>0){ this.pinT-=dt; if(this.pinT<=0||G.dead) { this.pinT=0; this.popStakes(); } }
     else if(!G.dead&&live.length>=3&&live.every(t=>t.sink<=0)){ this.pinT=KIT.pin; G.pin(KIT.pin); P.gain(TUNE.flowTrapHit); tell('ตรึงมันไว้ได้แล้ว รีบฟัน',2.5); cam3.shake(.6); SND.roar(.8); live.forEach(t=>{ t.vib=2; FX.ring(t.anchor,.4,2+G.s,.4,0xfff0d0); }); }
     this.ropes=this.ropes.filter(t=>{ if(traps.includes(t)) return true; scene.remove(t.o); this.freeRope(t); return false; });
