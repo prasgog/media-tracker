@@ -29,7 +29,7 @@ const Tools={ webs:[], pinT:0, spare:0, heal:0, webCd:0, bnc:null, told:{}, fill
   setup(){ P.kitMax={trap:L_().traps,stake:6,web:3,flask:3}; P.kit={...P.kitMax}; P.prone=false; P.swHold=null; P.drink=0; P.standT=0; P.bufSw=null; this.webs.forEach(w=>this.freeWeb(w)); this.webs=[]; (this.ropes||[]).forEach(t=>this.freeRope(t)); this.ropes=[]; this.pinT=0; this.spare=KIT.spare; this.heal=0; this.webCd=0; this.bnc=null; this.fill={trap:0,stake:0,web:0,flask:0}; P.does=null; },
   once(k,t,d){ if(this.told[k]) return; this.told[k]=1; tell(t,d||3); },
   empty(t){ tell(t+'หมด ลงไปเติมที่ม้า',1.4); },
-  stakes(){ return traps.filter(t=>t.stake&&!t.used); },
+  stakes(){ return traps.filter(t=>t.stake&&!t.used&&Pack.own(t.bone)===G); },
   /* ── หมอบ ดื่มยา ── (เรียกก่อนผู้เล่นขยับทุกก้าว) */
   pre(dt,p){ const h=p.swHold; if(this.heal>0){ const k=Math.min(this.heal,KIT.heal*2*dt); this.heal-=k; p.hp=Math.min(100,p.hp+k); }
     if(p.standT>0){ p.standT-=dt; if(p.standT<=0&&p.bufSw){ const b=p.bufSw; p.bufSw=null; p.swipe(b.x,b.y); if(b.rel) p.release(); } }
@@ -39,7 +39,7 @@ const Tools={ webs:[], pinT:0, spare:0, heal:0, webCd:0, bnc:null, told:{}, fill
     if(!p.prone&&!p.drink){ p.prone=true; p.proneT=0; p.roll=0; p.standT=0; p.bufSw=null; p.sp.hipY.v-=5; FX.burst(p.pos,6,L_().ground,3,.13,.6,.45); SND.noise(700,120,.12,.2); }
     p.proneT+=dt; p.noAtt=Math.max(p.noAtt,.08); p.charging=false; const k=Math.exp(-9*dt); if(flat(p.vel).length()>KIT.crawl){ p.vel.x*=k; p.vel.z*=k; }
     // ดื่มยา: ลุกขึ้นคุกเข่า โดนลำแสงได้ จึงหยุดเองถ้ายักษ์เล็งลำแสง
-    const beam=G.beam; if(p.drink>0){ if(beam){ p.drink=0; p.prone=true; } else { p.drink+=dt/KIT.drink; p.vel.x*=k; p.vel.z*=k; if(p.drink>=1){ p.kit.flask--; this.heal=KIT.heal; p.drink=0; p.prone=true; h.t0=rt; h.at=performance.now()/1000; h.t=KIT.hold; h.keep=true; FX.burst(add(p.pos,UP,1),14,0x7dff9a,3,.12,-.4,.8); SND.ding(); } } }
+    const beam=Pack.beam(); if(p.drink>0){ if(beam){ p.drink=0; p.prone=true; } else { p.drink+=dt/KIT.drink; p.vel.x*=k; p.vel.z*=k; if(p.drink>=1){ p.kit.flask--; this.heal=KIT.heal; p.drink=0; p.prone=true; h.t0=rt; h.at=performance.now()/1000; h.t=KIT.hold; h.keep=true; FX.burst(add(p.pos,UP,1),14,0x7dff9a,3,.12,-.4,.8); SND.ding(); } } }
     else if(h.t>=KIT.drinkAt&&p.hp<KIT.drinkBelow&&p.kit.flask>0&&!beam&&this.heal<=0){ p.drink=.001; p.prone=false; h.pend=false; } },
   stand(p){ p.prone=false; p.drink=0; p.standT=p.mode==='ground'?KIT.stand:0; p.sp.hipY.v+=3; },
   /* โดนตี: ยาหก (ยังไม่เสียขวด) */

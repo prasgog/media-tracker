@@ -24,7 +24,7 @@ const UI=(()=>{
   const caveOpen=()=>World.cave&&!World.cave.closed, fleeing=()=>G.goal?.k==='cave'||G.sleeping;
   /* คำใบ้ตามสถานการณ์ เรียงตามความด่วน */
   const CTX=[
-    ['prone',()=>!!G.beam&&(P.mode==='ground')&&!P.prone,1],
+    ['prone',()=>Pack.beam()&&(P.mode==='ground')&&!P.prone,1],
     ['wake',()=>G.sleeping],
     ['cave',()=>caveOpen()&&World.total>0&&!G.final&&G.hp<G.maxHp*.62],
     ['flask',()=>P.hp<45&&kit().flask>0&&P.mode==='ground'],
@@ -41,7 +41,7 @@ const UI=(()=>{
     raidT-=dt; for(const m of marks){ const h=m.h; if(h.hp<m.hp-.01){ raid=h.pos; raidT=3.5; m.shake=.5; } m.hp=h.hp; }
     if(raidT<=0&&G.goal?.k==='village'&&G.goal.pos&&flat(G.goal.pos).distanceTo(flat(G.pos))<14+4*G.s){ raid=G.goal.pos; raidT=.3; }
     last=village(); }
-  function bars(dt){ const f=G.final?0:clamp(G.hp/G.maxHp,0,1); if(f>gg) gg=f; if(f<prev.g-.0005) ggW=.6; prev.g=f; ggW-=dt; if(ggW<=0&&gg>f) gg=Math.max(f,gg-.35*dt); const [a,b]=$('hp').children; css(a,'transform',`scaleX(${gg.toFixed(3)})`); css(b,'transform',`scaleX(${f.toFixed(3)})`);
+  function bars(dt){ const f=G.final?0:clamp(G.hp/G.maxHp,0,1); if(prev.G!==G){ if(prev.G) $('gname').textContent=G.L.name; prev.G=G; gg=prev.g=f; } if(f>gg) gg=f; if(f<prev.g-.0005) ggW=.6; prev.g=f; ggW-=dt; if(ggW<=0&&gg>f) gg=Math.max(f,gg-.35*dt); const [a,b]=$('hp').children; css(a,'transform',`scaleX(${gg.toFixed(3)})`); css(b,'transform',`scaleX(${f.toFixed(3)})`);
     const h=clamp(P.hp,0,100); if(h<php-.5){ pgW=.7; hit=Math.max(hit,clamp((php-h)/40,.35,1)); } php=h; if(pg<h) pg=h; pgW-=dt; if(pgW<=0&&pg>h) pg=Math.max(h,pg-55*dt); const [c,d]=$('php').children; css(c,'transform',`scaleX(${(pg/100).toFixed(3)})`); css(d,'transform',`scaleX(${(h/100).toFixed(3)})`);
     const u=100/TUNE.stacks; [...$('flow').children].forEach((b,i)=>css(b.firstChild,'transform',`scaleX(${clamp((P.flow-i*u)/u,0,1).toFixed(2)})`)); cls($('flow'),P.stacks>=TUNE.stacks?'full':'');
     hit=Math.max(0,hit-1.5*dt); const low=h<35?.42+.14*Math.sin(rt*5):0; css($('hurt'),'opacity',state==='play'?Math.max(hit,low).toFixed(2):'0'); const w=+$('white').style.opacity; if(w>0) $('white').style.opacity=Math.max(0,w-3.6*dt); }
@@ -59,8 +59,8 @@ const UI=(()=>{
       for(let n=0;n<4;n++) for(const u of used) if(Math.hypot(u[0]-x,u[1]-y)<46){ if(x<l+2||x>r-2) y=u[1]+(u[1]>cy?-48:48); else x=u[0]+(u[0]>cx?-48:48); } used.push([x,y]);
       cls(e,q.k); if(e._i!==q.i){ e._i=q.i; e.lastChild.innerHTML=icon(q.i); } css(e,'opacity',q.o); e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; e.firstChild.style.transform=`rotate(${Math.atan2(dy,dx).toFixed(2)}rad) translateX(23px)`; }); }
   function edge(){ if(state!=='play'){ point([]); return; } const list=[], put=(p,k,i,o)=>{ const d=p&&off(p); if(d) list.push({d,k,i,o}); }, bl=.55+.45*Math.sin(rt*14);
-    const seen=!off(G.B.head.b)||!off(G.B.torso.b)||!off(G.B.pelvis.a), danger=!G.dead&&G.stag<=0&&!CALM.test(G.act.k);
-    if(!seen&&(G.beam||danger)) put(G.B.torso.b,'bad',G.beam?'ray':'claw',G.beam?1:.6+.4*bl);
+    Pack.each(()=>{ const seen=!off(G.B.head.b)||!off(G.B.torso.b)||!off(G.B.pelvis.a), danger=!G.dead&&G.stag<=0&&!CALM.test(G.act.k);
+    if(!seen&&(G.beam||danger)) put(G.B.torso.b,'bad',G.beam?'ray':'claw',G.beam?1:.6+.4*bl); });
     if(raidT>0&&raid) put(raid,'warn','house',.6+.4*bl);
     if(fleeing()&&caveOpen()) put(World.cave.support||World.cave.pos,'cave','cave',.95);
     const k=kit(), need=P.hp<50||KIT.some(n=>k[n]===0), far=Horse.pos?Horse.pos.distanceTo(P.pos):0; if(P.mode!=='horse'&&P.mode!=='body'&&(far>28||need&&far>9)) put(Horse.pos,'horse','horse',need?.95:.55);

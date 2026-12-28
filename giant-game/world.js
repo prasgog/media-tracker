@@ -156,18 +156,18 @@ const World=(()=>{
     const s=G.s, x=(p.x-cave.pos.x)/s, z=(cave.pos.z-p.z)/s, r=rad/s; if(p.y<9*s&&Math.abs(x)<7+r&&z<3+r&&z>-11){ const ax=Math.abs(x), g=Math.sign(x)||1; if(cave.closed&&cs.y<8&&ax<3.4&&z>-8){ pn.set(0,0,-1); p.z=Math.max(p.z-1.2,cave.pos.z-(3+r)*s); return pn; } if(ax<3.4&&z>-7){ if(ax>2.75-r&&z<.6){ p.x=cave.pos.x+g*(2.75-r)*s; hit=pn.set(-g,0,0); } } else if(z<1+r){ if(ax<5.6&&z>-.6){ p.z=cave.pos.z-(1+r)*s; hit=pn.set(0,0,-1); } else { p.x=cave.pos.x+g*(7+r)*s; hit=pn.set(g,0,0); } } } return hit; };
 
   const lDist=(p,a,b)=>{ const dx=b.x-a.x, dz=b.z-a.z, t=clamp(((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1),0,1); return [Math.hypot(p.x-a.x-dx*t,p.z-a.z-dz*t),a.x+dx*t,a.z+dz*t,a.y+(b.y-a.y)*t]; };
-  let bodyT=0;
   /* เท้าและตัวยักษ์ เดินชนอะไรก็พัง */
   const trample=dt=>{ if(G.dead) return; const s=G.s; for(const ft of G.feet){ if(ft.p.y>.7*s) continue; for(const f of folk) if(!f.dead&&f.st!=='fly'&&(f.x-ft.p.x)**2+(f.z-ft.p.z)**2<(.55*s)**2) fling(f,ft.p.x,ft.p.z,s*1.2,true); if(ft.t<1) continue; for(const h of houses) if(h.alive&&time-h.lt>.8&&h.pos.distanceTo(flat(ft.p))<2.4*h.s+.4*s){ h.lt=time; hitHouse(h,45,unit(flat(h.pos.clone().sub(ft.p)))); } }
-    if((bodyT-=dt)>0) return; bodyT=.15; for(const p of [...pillars]) if(time-p.lt>.7&&Math.hypot(p.a.x-G.pos.x,p.a.z-G.pos.z)<.95*s+p.ra){ p.lt=time; hitPillar(p,45,p.a.clone().sub(G.pos)); } };
+    if((G.bodyT=(G.bodyT||0)-dt)>0) return; G.bodyT=.15; for(const p of [...pillars]) if(time-p.lt>.7&&Math.hypot(p.a.x-G.pos.x,p.a.z-G.pos.z)<.95*s+p.ra){ p.lt=time; hitPillar(p,45,p.a.clone().sub(G.pos)); } };
 
   /* ตกใกล้ยอดเสา: ช่วยประคองให้ลงกลางยอด เว้นแต่นิ้วดันหนีชัดๆ */
   const landHelp=dt=>{ for(const p of pillars){ const y=P.pos.y-p.top.y, dx=P.pos.x-p.top.x, dz=P.pos.z-p.top.z, l=Math.hypot(dx,dz); if(y<-.2||y>9||l>p.rb+1.8) continue; const st=input.stick, {f,r}=P.camDir(), out=l>.1?((f.x*st.y+r.x*st.x)*dx+(f.z*st.y+r.z*st.x)*dz)/l:0; if(out>.55) return; const v=-P.vel.y, t=Math.max(.12,(Math.sqrt(v*v+52*Math.max(0,y))-v)/26), k=l>p.rb*.55?p.rb*.55/l:1, e=damp(11,dt); P.vel.x+=((dx*k-dx)/t-P.vel.x)*e; P.vel.z+=((dz*k-dz)/t-P.vel.z)*e; return; } };
 
   const W={ houses, center:C, folk:N, folkTotal:N, folkList:folk, total:houses.length, cave, hitPillar, hitHouse, push,
+    ring(){ bt=3; }, bellAt:bell.position,
     alive(){ let n=0; for(const h of houses) if(h.alive) n++; return n; }, targets(){ return cave.closed?[]:[tgt]; },
     setup(L){ Boom.clear(); for(const h of houses){ h.max=h.hp=100+18*level; Object.assign(h,{alive:true,sh:0,lt:-9,burn:0,fall:0,fv:0,lean:0,r:[{},{}]}); hPaint(h); } placePillars(L); setCave(); placeFolk(); W.folk=N; danger.t=0; bt=0; time=Math.max(time,0); if(P) P.topS=null; W.draw(); },
-    update(dt,play){ updHouses(dt); updFolk(dt,play); updPillars(dt); updCave(dt,play); Boom.update(dt); if(play) trample(dt); if(!P) return; if(P.mode!=='body') P.topS=null;
+    update(dt,play){ updHouses(dt); updFolk(dt,play); updPillars(dt); updCave(dt,play); Boom.update(dt); if(play) Pack.each(()=>trample(dt)); if(!P) return; if(P.mode!=='body') P.topS=null;
       if(P.mode==='air'&&!P.lunge&&!P.line&&P.vel.y<0&&P.noAtt<=0) landHelp(dt); if(P.mode==='ground'||P.mode==='air'&&!P.lunge&&!P.line){ const n=push(P.pos,.45); if(n){ const v=P.vel.dot(n); if(v<0) P.vel.addScaledVector(n,-v); } } },
     draw(){ drawHouses(); drawFolk(); drawPillars(); drawCave(); Boom.draw(); },
     blast(pos,r=6,power=1,dir){ Boom.go(pos,r,dir); const D=dmgOf(power), g=flat(pos), low=pos.y<r; if(state==='title') return; danger.x=g.x; danger.z=g.z; danger.t=4;
