@@ -114,7 +114,7 @@ class Surf { constructor(ra,rb,giant){ Object.assign(this,{ra,rb,giant,a:V(),b:V
     const dx=p.x-this.a.x-this.y.x*k, dy=p.y-this.a.y-this.y.y*k, dz=p.z-this.a.z-this.y.z*k, l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-4; if(n) n.set(dx/l,dy/l,dz/l); return l-this.ra-(this.rb-this.ra)*t; }
   point(t,toward){ const c=this.a.clone().lerp(this.b,t); return add(c,unit(reject(toward.clone().sub(c),this.y),this.z),lerp(this.ra,this.rb,t)); }
   apply(o){ o.matrix.makeBasis(this.x,this.y,this.z).setPosition(this.a); o.matrixWorldNeedsUpdate=true; } }
-const capsuleGeo=(ra,rb,len,seg=9)=>{ const p=[]; for(let i=0;i<=4;i++){ const a=i/4*Math.PI/2; p.push(new T.Vector2(Math.sin(a)*ra+.001,-Math.cos(a)*ra)); } for(let i=0;i<=4;i++){ const a=i/4*Math.PI/2; p.push(new T.Vector2(Math.cos(a)*rb+.001,len+Math.sin(a)*rb)); } return new T.LatheGeometry(p,seg); };
+const capsuleGeo=(ra,rb,len,seg=12)=>{ const p=[]; for(let i=0;i<=4;i++){ const a=i/4*Math.PI/2; p.push(new T.Vector2(Math.sin(a)*ra+.001,-Math.cos(a)*ra)); } for(let i=0;i<=4;i++){ const a=i/4*Math.PI/2; p.push(new T.Vector2(Math.cos(a)*rb+.001,len+Math.sin(a)*rb)); } return new T.LatheGeometry(p,seg); };
 const pillars=[]; { const m=mat(0xe2cdb4); for(let i=0;i<15;i++){ const a=i/15*6.283+rnd(-.12,.12), d=i%2?rnd(50,62):rnd(74,98), h=rnd(20,58), r=rnd(1.7,3), s=new Surf(r*1.2,r,false);
     s.place(V(Math.cos(a)*d,-1,Math.sin(a)*d),V(Math.cos(a)*d+rnd(-3,3),h,Math.sin(a)*d+rnd(-3,3)),V(0,0,1)); const o=mesh(capsuleGeo(r*1.2,r,s.len,7),m); o.matrixAutoUpdate=false; s.apply(o); pillars.push(s); } }
 let surfs=[];
@@ -237,7 +237,7 @@ class Player {
     this.sp={ hipY:new Spring1(.95), lean:new Spring1(), roll:new Spring1(), tw:new Spring1(), feet:[new Spring(V(-.13,0,0)),new Spring(V(.13,0,0))], hands:[new Spring(V(-.4,.9,0)),new Spring(V(.4,.9,0))], axe:new Spring(V(0,1,.3)), bl:new Spring(V(0,0,1)), hw:new Spring1(), hx:new Spring1(), hz:new Spring1(), ly:new Spring1(), lp:new Spring1() };
     this.vf=V(0,0,-1); this.an={ lo:0,lp:V(999,0,0),ro:V(),pv:V(),d:V(0,0,1),mode:'',key:'',land:0,lat:0,lon:0,run:0,idle:0,tuck:0,fa:0,pvt:.98,cl:0,ar:0,th:0,big:1,tt:0,heat:0,att:0,sw:1,chg:0,heavy:false,fix:[0,0],of:[V(),V()],oh:[V(),V()],fp:[0,0],sd:[0,0,0,0] };
     this.reset(V(0,0,20)); }
-  reset(pos){ Object.assign(this,{pos:pos.clone(),vel:V(),up:UP.clone(),vup:UP.clone(),fwd:V(0,0,-1),mode:'ground',surf:null,l:V(),tv:V(),hp:100,flow:0,charge:0,charging:false,noAtt:0,inv:0,roll:0,rollDir:V(),att:0,attK:1,lunge:null,line:null,phase:0,speed:0,trapN:L_().traps,trapCd:0,hurtT:0,sinceHurt:9,spin:0,stats:{t:0,top:0,hits:0},lastTrap:V(999,0,0),air:0,combo:0,runT:0});
+  reset(pos){ Object.assign(this,{pos:pos.clone(),vel:V(),up:UP.clone(),vup:UP.clone(),fwd:V(0,0,1),mode:'ground',surf:null,l:V(),tv:V(),hp:100,flow:0,charge:0,charging:false,noAtt:0,inv:0,roll:0,rollDir:V(),att:0,attK:1,lunge:null,line:null,phase:0,speed:0,trapN:L_().traps,trapCd:0,hurtT:0,sinceHurt:9,spin:0,stats:{t:0,top:0,hits:0},lastTrap:V(999,0,0),air:0,combo:0,runT:0});
     this.scarf.forEach(s=>{ s.p.copy(pos); s.o.copy(pos); }); }
   get stacks(){ return Math.min(TUNE.stacks,Math.floor(this.flow/(100/TUNE.stacks)+.001)); }
   gain(x){ const a=this.stacks; this.flow=clamp(this.flow+x,0,100); if(this.stacks>a) SND.ding(); }
@@ -307,7 +307,7 @@ class Player {
     if(this.pos.y<=0){ this.pos.y=0; const hard=this.vel.y<-22; this.mode='ground'; this.cut(); this.sp.hipY.v=Math.max(-9,this.vel.y*.35); FX.burst(this.pos,hard?16:6,L_().ground,hard?6:3,.16,.6,.5); if(hard){ cam3.shake(.35); FX.ring(this.pos,.3,4,.35,0xfff0d0); } SND.thud(hard?.5:.15); this.vel.y=0; } }
   doLunge(dt){ const u=this.lunge; u.t+=dt; const d=u.w.pos.clone().sub(this.pos), l=d.length(), dir=d.multiplyScalar(1/l); u.v=Math.min(u.v,[44,50,58,70,100][level]); let go=dir; if(u.n&&u.t<.8&&dir.dot(u.n)<.1) go=unit(add(reject(dir,u.n),UP,.25)); /* มีเนื้อขวาง อ้อมผิวไป */ this.vel.copy(go).multiplyScalar(u.v); this.turn(unit(flat(go),this.fwd),dt,30); this.pos.addScaledVector(go,Math.min(l,u.v*dt)); this.pos.y=Math.max(0,this.pos.y); this.att=Math.max(this.att,.55); u.n=l>1.8+.4*G.s&&u.t<.8?this.pushOut(.4):null;
     if(l<1.3+.28*G.s||u.t>1.5){ this.lunge=null; this.mode='air'; this.att=.62; const god=level>=4&&u.power.c>.5, away=unit(u.w.pos.clone().sub(u.w.b.a.clone().lerp(u.w.b.b,.5))); if(god){ this.noAtt=.45; this.pierce=true; this.vel.copy(dir).multiplyScalar(u.v*.8).addScaledVector(UP,8); } else { this.noAtt=.3; this.vel.copy(away).multiplyScalar(5).addScaledVector(UP,u.w.pos.y>3?9:5); } this.spin=1; if(u.t<=1.5||l<4) this.connect(u.w,u.power); } }
-  turn(d,dt,k){ const v=reject(this.fwd,this.up).lerp(reject(d,this.up),damp(k,dt)); if(v.lengthSq()<.01) v.addScaledVector(V(this.up.z,this.up.x,this.up.y),.2); this.fwd.copy(unit(reject(v,this.up),d)); }
+  turn(d,dt,k){ const u=this.up, f=unit(reject(this.fwd,u),V(u.z,u.x,u.y)), t=unit(reject(d,u),f), a=Math.atan2(V().crossVectors(f,t).dot(u),f.dot(t)); this.fwd.copy(unit(reject(f.applyAxisAngle(u,a*damp(k,dt)),u),t)); }
 
   /* ── ท่าทาง: คำนวณสดจากสถานะ ไม่มีคลิปอนิเมชัน ── */
   animate(dt){ dt=Math.max(dt,1e-5); const S=this.sp,m=this.m,A=this.an,st=this.stacks,g=this.g, body=this.mode==='body', cine=this.mode==='cine', air=this.mode==='air'||(cine&&!this.stand&&this.pos.y>.02), TAU=Math.PI*2, rot=(v,q)=>v.applyQuaternion(q);
