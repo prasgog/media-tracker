@@ -14,7 +14,9 @@ const Allies=(()=>{
   const hyp=(x,z)=>Math.sqrt(x*x+z*z), fdist=(a,b)=>hyp(a.x-b.x,a.z-b.z), giants=()=>Pack.list.filter(g=>!g.dead&&!g.dummy);
   /* พูดเมื่อช่องข้อความว่างเท่านั้น ไม่ทับคำเตือน */
   function say(t,d=2,key,gapS=7){ if(key){ if(said[key]) return; } if(tellT>0||UI.urgent()||time-lastSay<gapS){ return; } if(key) said[key]=1; lastSay=time; tell(t,d); }
-  function chip(g,k,at){ if(g.final||g.dead||g.sleeping) return; const lo=Math.min(g.hp,g.cap*ALLY.chipFloor), h=g.hp; g.hp=Math.max(lo,h-g.maxHp*k); stat.chip+=h-g.hp; g.flash=Math.max(g.flash,.35); FX.burst(at,5,0xffffff,5,.12*g.s,.6,.4); }
+  /* งานของเพื่อน ไม่ให้เราได้เลือดคืน */
+  function asAlly(f){ const q=Gore.q; Gore.q={ally:1}; try{ return f(); } finally{ Gore.q=q; } }
+  function chip(g,k,at){ if(g.final||g.dead||g.sleeping) return; const lo=Math.min(g.hp,g.cap*ALLY.chipFloor), h=g.hp; asAlly(()=>g.hp=Math.max(lo,h-g.maxHp*k)); stat.chip+=h-g.hp; g.flash=Math.max(g.flash,.35); FX.burst(at,5,0xffffff,5,.12*g.s,.6,.4); }
   const eye=(g,out)=>{ const b=g.B.head, s=g.s; return out.copy(b.a).addScaledVector(b.y,.35*s).addScaledVector(b.z,b.ra+.1*s); };
 
   /* ── มาถึง ── */
@@ -54,7 +56,7 @@ const Allies=(()=>{
   { const o=World.blast; World.blast=function(pos,r=6,power=1,dir){ if(state==='play') for(const a of list){ const d=fdist(a.pos,pos); if(d<r*.92&&pos.y<r) hurt(a,pos.x,pos.z,d<r*.55); } return o.call(this,pos,r,power,dir); }; }
 
   /* ── งานของแต่ละคน ── */
-  const usable=g=>!g.final&&!g.held&&!g.sleeping&&!(g.stag>0)&&!/kneel|pin|sleep|pound|rise|tired|dizzy|stuck|fetch|cast/.test(g.act.k);
+  const usable=g=>!g.final&&!g.held&&!g.sleeping&&!(g.stag>0)&&!(Rope.S.g===g&&Rope.S.k)&&!Rope.downed(g)&&!/kneel|pin|sleep|pound|rise|tired|dizzy|stuck|fetch|cast/.test(g.act.k);
   const shoot=(k,from,o)=>{ const s={k,p:from.clone(),a:from.clone(),d:V(0,0,1),t:0,...o}; shots.push(s); return s; };
   const job={
     bow(a,dt,g){ if(a.big>0) a.big-=dt; if(!a.j){ if(a.cd>0||g.final) return; const d=fdist(a.pos,g.pos); if(d>13*g.s+26||a.mv>3) return; const big=a.big<=0&&P.mode!=='body'&&!g.held&&usable(g); a.j={k:'aim',t:0,big,d:big?1.15:.62,g}; if(big) SND.tone(500,900,1,.05,'triangle'); }
@@ -65,7 +67,7 @@ const Allies=(()=>{
       a.want.copy(a.pos); if(j.ph===1){ if(d>R+9){ j.ph=0; j.t=0; } else if(j.t>1.05){ j.ph=2; j.t=0; SND.whoosh(.6); } return; }
       if(j.ph===2){ j.x=Math.min(1,j.t/.32); if(j.x>=1){ j.ph=3; j.t=0; j.len=d; SND.zip(); say('ป่านคล้องขามันได้แล้ว',1.4,'hook'); } return; }
       const A=j.g.act; if(j.ph===3){ j.g.slowMul*=.8; if(/dash|leap|ram|hop/.test(A.k)&&A.t>(A.w||0)||d>j.len+7){ j.snap(); a.j=null; hurt(a,2*a.pos.x-f.x,2*a.pos.z-f.z,false); return; } if(d>j.len){ const k=(d-j.len)/d*Math.min(1,dt*7); a.pos.x+=(f.x-a.pos.x)*k; a.pos.z+=(f.z-a.pos.z)*k; if((j.du=(j.du||0)-dt)<0){ j.du=.09; FX.burst(a.pos,2,L_().ground,2,.16,.6,.5); } }
-        if(j.t>2.1){ if(A.k==='idle'||A.w!==undefined&&A.t<A.w-CUE){ j.g.stun(ALLY.stun); if(j.g.stag>0){ openT=ALLY.open; stat.open++; stat.last=fT; (stat.opens??=[]).push(+fT.toFixed(1)); tell('ป่านดึงขามันเซแล้ว! รีบฟัน',2); cam3.shake(.4); FX.burst(f,14,L_().ground,5,.2*s,.8,.8); } j.ph=4; j.t=0; } else if(j.t>5){ j.snap(); a.j=null; } } return; }
+        if(j.t>2.1){ if(A.k==='idle'||A.w!==undefined&&A.t<A.w-CUE){ asAlly(()=>j.g.stun(ALLY.stun)); if(j.g.stag>0){ openT=ALLY.open; stat.open++; stat.last=fT; (stat.opens??=[]).push(+fT.toFixed(1)); tell('ป่านดึงขามันเซแล้ว! รีบฟัน',2); cam3.shake(.4); FX.burst(f,14,L_().ground,5,.2*s,.8,.8); } j.ph=4; j.t=0; } else if(j.t>5){ j.snap(); a.j=null; } } return; }
       if(j.t>.9){ a.j=null; a.cd=6; } },
     port(a,dt,g){ a.stock=(a.stock??8)-dt; let j=a.j; if(!j){ // พยุงเพื่อนที่ล้ม
         const o=list.find(q=>q!==a&&q.st==='down'&&q.t>6); if(o&&giants().every(x=>fdist(x.pos,o.pos)>4*x.s+3)){ a.want.copy(o.pos).x+=1.1; a.hurry=1; if(fdist(a.pos,o.pos)<1.9) a.j={k:'lift',t:0,o}; return; }
