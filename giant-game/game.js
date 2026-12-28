@@ -1,7 +1,6 @@
 /* ล้มยักษ์ : ดราฟแรก (blockout)
    สารบัญ: 1 ค่าปรับสมดุล · 2 ตัวช่วย · 3 ฉาก · 4 เอฟเฟกต์ · 5 พื้นผิวที่วิ่งไต่ได้ · 6 ยักษ์
            7 ผู้เล่น · 8 กล้อง · 9 นิ้วลาก · 10 คัตซีน/ด่าน · 11 ลูปหลัก */
-{
 const $ = id => document.getElementById(id);
 if (!window.THREE) { $('load').textContent = 'โหลดตัววาดภาพ 3 มิติไม่ได้ ลองเช็กเน็ตแล้วเปิดใหม่'; throw new Error('three missing'); }
 const T = THREE;
@@ -206,7 +205,7 @@ class Giant {
       if(this.act.k==='stomp'&&this.act.i===i) return; const ideal=add(add(this.pos,r,g*.78*s),this.move,.42/this.slow).setY(.36*s), o=this.feet[1-i];
       if(ft.t<1){ ft.t=Math.min(1,ft.t+dt/ft.dur); if(!ft.trap) ft.to.lerp(ideal,damp(4,dt)); const k=sm(0,1,ft.t); ft.p.lerpVectors(ft.from,ft.to,k); ft.p.y=.36*s+Math.sin(k*Math.PI)*.75*s; this.phase=(i?0:Math.PI)+k*Math.PI-Math.PI/2; if(ft.t>=1) this.step(ft,i); }
       else if(o.t>=1&&ft.p.distanceTo(ideal)>(.45+(this.last===i?.35:0))*s){ ft.t=0; ft.dur=.6/this.slow; ft.from.copy(ft.p); ft.to.copy(ideal); this.last=i; const tr=traps.find(q=>!q.bone&&!q.used&&q.p.distanceTo(flat(ideal))<1.5*s); ft.trap=!!tr; if(tr) ft.to.copy(tr.p).setY(.36*s); } }); }
-  step(ft,i){ const d=ft.p.distanceTo(P.pos); cam3.shake(clamp(.35*this.s/ (4+d*.35),0,.4)); SND.thud(clamp(1.2-d/60,.12,.8)); FX.burst(flat(ft.p),7,L_().ground,2.2*this.s*.7,.25*this.s,.5,.7);
+  step(ft,i){ Tools.footDown(ft.p,this.s); const d=ft.p.distanceTo(P.pos); cam3.shake(clamp(.35*this.s/ (4+d*.35),0,.4)); SND.thud(clamp(1.2-d/60,.12,.8)); FX.burst(flat(ft.p),7,L_().ground,2.2*this.s*.7,.25*this.s,.5,.7);
     for(const t of traps) if(!t.bone&&!t.used&&t.p.distanceTo(flat(ft.p))<.85*this.s+.9){ t.used=true; t.life=.01; const w=this.weak[i]; this.hitWeak(w,this.maxHp*.055); P.gain(TUNE.flowTrapHit); this.trips++; tell('กับดักทำงาน'); FX.burst(t.p,14,0xffe14d,7,.25); SND.hit(1); if(this.trips>=3&&this.act.k!=='kneel') this.fallKneel(); else this.stun(1.1); break; } }
   pickHand(p){ const id=Object.keys(this.B).find(k=>this.B[k]===p.surf)||''; if(/^(ua|fa|ha)0/.test(id)) return 1; if(/^(ua|fa|ha)1/.test(id)) return 0; const i=p.pos.clone().sub(this.P).dot(this.side)>0?1:0; return this.armless(i)?1-i:i; }
   end(cd){ this.act={k:'idle',t:0}; this.cd=cd*rnd(.8,1.3)/this.L.tempo; }
@@ -260,7 +259,7 @@ class Player {
   cut(boost){ if(!this.line) return; if(boost&&this.mode==='air'){ this.vel.multiplyScalar(1.12); this.vel.y+=4; } this.line=null; }
   camDir(st){ const y=cam3.yaw,p=cam3.pitch; return {f:V(Math.sin(y),0,Math.cos(y)),r:V(-Math.cos(y),0,Math.sin(y)),look:V(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p))}; }
   /* ── คำสั่งจากนิ้ว ── */
-  swipe(x,y){ const deg=Math.atan2(y,x), up=y>.45, down=y<-.6; if(this.lunge||this.hurtT>.35) return; const tier=level;
+  swipe(x,y){ this.swHold={x,y,t:0}; const deg=Math.atan2(y,x), up=y>.45, down=y<-.6; if(this.lunge||this.hurtT>.35) return; const tier=level;
     if(down){ if(this.mode==='air'){ this.vel.y=Math.min(this.vel.y,0)-24; this.cut(); SND.whoosh(); } else if(this.mode==='body'&&tier===0){ this.leave(3); } else this.trap(); done('trap'); return; }
     if(tier>=3&&(up||this.mode!=='ground')){ this.shoot(x,y,true); return; }
     if(up){ if(tier>=2&&this.shoot(x,y,false)) return; if(this.mode==='body') this.leave(9); else if(this.mode==='ground'){ this.mode='air'; this.vel.y=tier?12.5:10; this.air=0; SND.whoosh(.6); } done('jump'); return; }
@@ -275,7 +274,7 @@ class Player {
     if(!best){ if(this.mode==='ground'){ this.mode='air'; this.vel.y=13; } else if(this.dashes>0){ this.dashes--; if(this.mode==='body') this.leave(6); if(gear) this.vel.lerp(aim.multiplyScalar(26+level*2),.8); else this.vel.addScaledVector(f,6).setY(Math.max(this.vel.y,0)+9); SND.whoosh(); } return true; }
     if(this.mode==='body') this.leave(6); if(this.mode==='ground'){ this.vel.y=Math.max(this.vel.y,9); this.mode='air'; this.pos.y+=.1; }
     const d=best.q.distanceTo(this.pos); this.line={s:best.s,l:best.s.local(best.q),len:d*.96,t:0,gear,held:true}; this.noAtt=.28; const dir=unit(best.q.clone().sub(this.pos)); if(gear) this.vel.addScaledVector(dir,level>=4?26:18).addScaledVector(r,x*(level>=4?13:10)); else this.vel.addScaledVector(unit(reject(add(f,r,st.x*.6),dir)),7); SND.zip(); done('sling'); return true; }
-  release(){ if(this.line) this.line.held=false; }
+  release(){ this.swHold=null; if(this.line) this.line.held=false; }
   /* ── ฟัน: ยิ่งชาร์จ ยิ่งเร็ว ยิ่งสแตกเยอะ ยิ่งแรง ── */
   strike(c){ this.charging=false; if(this.hurtT>.3||this.lunge) return; const L=L_(), full=c>=.98, reach=4+13*c+level*3.5*(c>.3?1:.3); let best=null,bs=1e9; const look=this.camDir().look;
     for(const w of G.weak){ if(w.broken) continue; const d=w.pos.distanceTo(this.pos)-.3*G.s; if(d>reach) continue; const a=unit(w.pos.clone().sub(this.pos)).dot(look), sc=d*(1.5-.5*a)*(w.kind==='nape'?(G.act.k==='kneel'?.4:.85):1); if(sc<bs){bs=sc;best=w;} }
@@ -429,42 +428,60 @@ const wind=(()=>{ const N=46,g=new T.BufferGeometry(),p=new Float32Array(N*6),q=
 
 /* ───────── 9 นิ้วลาก: ครึ่งซ้าย=เดิน ครึ่งขวา=แตะ/กดค้าง/ปัด ───────── */
 const view={w:1,h:1,rot:false}; let cap=1.75;
-function resize(){ const W=innerWidth,H=innerHeight; view.rot=H>W; view.w=view.rot?H:W; view.h=view.rot?W:H; stage.style.width=view.w+'px'; stage.style.height=view.h+'px'; stage.style.transform=view.rot?`translateX(${W}px) rotate(90deg)`:''; ren.setPixelRatio(Math.min(devicePixelRatio||1,cap)); ren.setSize(view.w,view.h,false); cam.aspect=view.w/view.h; cam.updateProjectionMatrix(); }
-addEventListener('resize',resize);
-const input={ stick:{x:0,y:0}, L:null, R:null, ids:new Set(), keys:{},
+function resize(){ const W=Math.max(1,innerWidth),H=Math.max(1,innerHeight), was=view.rot; view.rot=H>W; if(was!==view.rot&&P) input.clear(); stage.classList.toggle('rot',view.rot); view.w=view.rot?H:W; view.h=view.rot?W:H; stage.style.width=view.w+'px'; stage.style.height=view.h+'px'; stage.style.transform=view.rot?`translateX(${W}px) rotate(90deg)`:''; ren.setPixelRatio(Math.min(devicePixelRatio||1,cap)); ren.setSize(view.w,view.h,false); cam.aspect=view.w/view.h; cam.updateProjectionMatrix(); }
+addEventListener('resize',resize); addEventListener('orientationchange',()=>setTimeout(resize,300));
+const input={ stick:{x:0,y:0}, L:null, R:null, ids:new Map(), keys:{},
+  // จับท่านิ้วด้วยเวลาที่นิ้วแตะจริง ไม่ใช่เวลาของเฟรม เครื่องช้าก็ยังแยก แตะ/ปัด/ค้าง ถูก
+  now(e){ const n=performance.now(), t=e?e.timeStamp:n; return (t>0&&Math.abs(n-t)<5000?t:n)/1000; },
+  flickD(){ return Math.min(view.h*.075,42); },
   pt(e){ return view.rot?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY}; },
-  down(e){ SND.on(); goFull(); this.ids.add(e.pointerId); if(this.ids.size>=3&&state==='play'){ toTitle(); return; } const p=this.pt(e), o={id:e.pointerId,x:p.x,y:p.y,sx:p.x,sy:p.y,t:rt,k:'wait'}; if(state!=='play'){ this.R=this.R||o; return; } if(p.x<view.w*.45){ if(!this.L) this.L=o; } else if(!this.R) this.R=o; },
-  move(e){ const p=this.pt(e); if(this.L&&this.L.id===e.pointerId){ const o=this.L, R=view.h*.15; let dx=p.x-o.sx, dy=p.y-o.sy, l=Math.hypot(dx,dy); if(l>R){ o.sx+=dx*(1-R/l); o.sy+=dy*(1-R/l); dx*=R/l; dy*=R/l; } const q=l<6?0:1; this.stick.x=dx/R*q; this.stick.y=-dy/R*q; }
-    else if(this.R&&this.R.id===e.pointerId){ const o=this.R, dx=p.x-o.sx, dy=p.y-o.sy, l=Math.hypot(dx,dy); if(state==='play'){ if(o.k==='wait'&&l>view.h*.075&&rt-o.t<.3){ o.k='swipe'; P.swipe(dx/l,-dy/l); } else if(o.k==='charge') cam3.drag((p.x-o.x)*400/view.h,(p.y-o.y)*400/view.h); } o.x=p.x; o.y=p.y; } },
-  up(e){ this.ids.delete(e.pointerId); if(this.L&&this.L.id===e.pointerId){ this.L=null; this.stick.x=this.stick.y=0; } else if(this.R&&this.R.id===e.pointerId){ const o=this.R; this.R=null; if(e.type==='pointercancel'){ P.charging=false; P.release(); return; } if(state==='play'){ if(o.k==='wait') P.strike(0); else if(o.k==='charge') P.strike(P.charge); else P.release(); } else menuTouch(o.x-o.sx); } },
-  tick(){ const o=this.R; if(state==='play'&&o&&o.k==='wait'&&rt-o.t>.17&&Math.hypot(o.x-o.sx,o.y-o.sy)<view.h*.075){ o.k='charge'; P.charging=true; P.charge=0; } const k=this.keys; if(!this.L&&(this.kb||k.w||k.a||k.s||k.d)){ const x=(k.d?1:0)-(k.a?1:0), y=(k.w?1:0)-(k.s?1:0), l=Math.hypot(x,y)||1; this.stick.x=x/l; this.stick.y=y/l; this.kb=!!(x||y); } },
-  clear(){ this.L=this.R=null; this.stick.x=this.stick.y=0; if(P){ P.charging=false; P.release(); } } };
-stage.addEventListener('pointerdown',e=>{ e.preventDefault(); try{ stage.setPointerCapture(e.pointerId); }catch{} input.down(e); }); stage.addEventListener('pointermove',e=>input.move(e)); for(const n of ['pointerup','pointercancel']) stage.addEventListener(n,e=>input.up(e));
-for(const n of ['contextmenu','touchstart','touchmove','gesturestart','selectstart']) document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+  down(e){ SND.on(); goFull(); if(e.live){ for(const k of this.ids.keys()) if(!e.live.has(k)) this.ids.delete(k); if(this.L&&!e.live.has(this.L.id)||this.R&&!e.live.has(this.R.id)) this.clear(); } // ล้างนิ้วค้างที่ระบบไม่เคยบอกว่ายกแล้ว
+    const t=this.now(e); this.ids.set(e.pointerId,t); if(state!=='title'&&[...this.ids.values()].filter(q=>t-q<.5).length>=3){ toTitle(); return; }
+    const p=this.pt(e), o={id:e.pointerId,x:p.x,y:p.y,sx:p.x,sy:p.y,t,k:'wait'}; if(state!=='play'){ this.R=this.R||o; return; } if(p.x<view.w*.45){ if(!this.L) this.L=o; } else if(!this.R) this.R=o; },
+  hold(o){ o.k='charge'; P.charging=true; P.charge=0; },
+  flick(o,dx,dy,l){ if(o.k==='charge'){ P.charging=false; P.charge=0; } o.k='swipe'; P.swipe(dx/l,-dy/l); },
+  move(e){ const p=this.pt(e); if(state==='play'&&!this.L&&this.ids.has(e.pointerId)&&this.R?.id!==e.pointerId&&p.x<view.w*.45) this.L={id:e.pointerId,sx:p.x,sy:p.y}; // นิ้วที่วางรอไว้ก่อนเริ่มด่าน ใช้วิ่งต่อได้เลย
+    if(this.L&&this.L.id===e.pointerId){ const o=this.L, R=Math.min(view.h*.15,80); let dx=p.x-o.sx, dy=p.y-o.sy, l=Math.hypot(dx,dy); if(l>R){ o.sx+=dx*(1-R/l); o.sy+=dy*(1-R/l); dx*=R/l; dy*=R/l; } const q=l<6?0:1; this.stick.x=dx/R*q; this.stick.y=-dy/R*q; }
+    else if(this.R&&this.R.id===e.pointerId){ const o=this.R, dx=p.x-o.sx, dy=p.y-o.sy, l=Math.hypot(dx,dy), age=this.now(e)-o.t; if(state==='play'){ if(o.k!=='swipe'&&l>this.flickD()&&age<.3) this.flick(o,dx,dy,l); else if(o.k==='wait'&&age>=.3) this.hold(o); else if(o.k==='charge') cam3.drag((p.x-o.x)*400/view.h,(p.y-o.y)*400/view.h); } o.x=p.x; o.y=p.y; } },
+  up(e){ const off=/cancel/.test(e.type); SND.on(); if(!off) this.move(e); this.ids.delete(e.pointerId); if(this.L&&this.L.id===e.pointerId){ this.L=null; this.stick.x=this.stick.y=0; }
+    else if(this.R&&this.R.id===e.pointerId){ const o=this.R; this.R=null; if(off){ P.charging=false; P.release(); return; } const dx=o.x-o.sx, dy=o.y-o.sy, l=Math.hypot(dx,dy), age=this.now(e)-o.t; if(state!=='play'){ menuTouch(dx,dy); return; }
+      if(o.k!=='swipe'&&l>this.flickD()*.55&&l/Math.max(age,.02)>view.h&&age<.3) this.flick(o,dx,dy,l); // ปัดสั้นแต่ไว ก็นับเป็นปัด
+      if(o.k==='swipe') P.release(); else P.strike(o.k==='charge'&&age>.2?P.charge:0); } },
+  tick(){ const o=this.R; if(state==='play'){ if(o&&o.k==='wait'&&this.now()-o.t>.17&&Math.hypot(o.x-o.sx,o.y-o.sy)<this.flickD()) this.hold(o); else if((o&&o.k==='charge'||this.keys.j)&&!P.charging&&P.hurtT<=0&&!P.lunge) P.charging=true; // โดนตีแล้วนิ้วยังกดอยู่ ชาร์จต่อเอง
+      if(level===4&&P.charging&&P.mode!=='ground'&&P.charge>.3) done('god'); }
+    const k=this.keys; if(!this.L&&(this.kb||k.w||k.a||k.s||k.d)){ const x=(k.d?1:0)-(k.a?1:0), y=(k.w?1:0)-(k.s?1:0), l=Math.hypot(x,y)||1; this.stick.x=x/l; this.stick.y=y/l; this.kb=!!(x||y); } },
+  clear(){ this.L=this.R=null; this.stick.x=this.stick.y=0; if(P){ P.charging=false; P.release(); } },
+  drop(){ this.ids.clear(); this.keys={}; this.clear(); } };
+// นิ้วใช้ touch event ตรงๆ เพราะตอนเครื่องหน่วง เบราว์เซอร์ชอบยิง pointercancel กลางท่าปัดทิ้ง เมาส์ใช้ pointer event
+const HAS_TOUCH='ontouchstart' in window, stop=e=>{ if(e.cancelable) e.preventDefault(); };
+for(const [n,f] of [['touchstart','down'],['touchmove','move'],['touchend','up'],['touchcancel','up']]) stage.addEventListener(n,e=>{ stop(e); const live=new Set([...e.touches].map(t=>t.identifier)); for(const t of e.changedTouches) input[f]({type:n,timeStamp:e.timeStamp,pointerId:t.identifier,clientX:t.clientX,clientY:t.clientY,live}); },{passive:false});
+for(const [n,f] of [['pointerdown','down'],['pointermove','move'],['pointerup','up'],['pointercancel','up']]) stage.addEventListener(n,e=>{ if(HAS_TOUCH&&e.pointerType!=='mouse') return; if(f==='down'){ stop(e); try{ stage.setPointerCapture(e.pointerId); }catch{} } input[f](e); });
+for(const n of ['contextmenu','touchstart','touchmove','gesturestart','selectstart']) document.addEventListener(n,stop,{passive:false});
 // คีย์บอร์ดไว้ลองบนคอม: WASD, Space=ปัดขึ้น, E=ปัดลง, Q/Shift=กลิ้ง, J=ฟัน (กดค้างได้)
 const KEY={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'w',ArrowLeft:'a',ArrowDown:'s',ArrowRight:'d'};
-addEventListener('keydown',e=>{ if(e.repeat) return; if(KEY[e.code]) input.keys[KEY[e.code]]=1; if(state!=='play'){ if(e.code==='Space'||e.code==='Enter') menuTouch(0); else if(e.code==='ArrowRight') menuTouch(-99); else if(e.code==='ArrowLeft') menuTouch(99); return; } if(e.code==='Space'){ e.preventDefault(); P.swipe(0,1); } if(e.code==='KeyE') P.swipe(0,-1); if(e.code==='KeyQ') P.swipe(-1,0); if(e.code==='ShiftLeft') P.swipe(1,0); if(e.code==='KeyJ'){ P.charging=true; P.charge=0; } if(e.code==='Escape') toTitle(); });
-addEventListener('keyup',e=>{ if(KEY[e.code]) input.keys[KEY[e.code]]=0; if(state==='play'){ if(e.code==='Space') P.release(); if(e.code==='KeyJ'&&P.charging) P.strike(P.charge<.2?0:P.charge); } });
-let triedFull=false; function goFull(){ if(triedFull||!matchMedia('(pointer: coarse)').matches) return; triedFull=true; addEventListener('pointerup',()=>{ try{ const r=document.documentElement.requestFullscreen?.(); r?.then(()=>screen.orientation?.lock?.('landscape')?.catch(()=>{})).catch(()=>{}); }catch{} },{once:true}); }
+addEventListener('keydown',e=>{ if(KEY[e.code]||e.code==='Space') e.preventDefault(); if(e.repeat) return; if(e.code==='Escape'){ if(state!=='title') toTitle(); return; } if(KEY[e.code]) input.keys[KEY[e.code]]=1; if(state!=='play'){ if(e.code==='Space'||e.code==='Enter') menuTouch(0); else if(e.code==='ArrowRight') menuTouch(-99); else if(e.code==='ArrowLeft') menuTouch(99); return; } if(e.code==='Space') P.swipe(0,1); if(e.code==='KeyE') P.swipe(0,-1); if(e.code==='KeyQ') P.swipe(-1,0); if(e.code==='ShiftLeft') P.swipe(1,0); if(e.code==='KeyJ'){ input.keys.j=1; P.charging=true; P.charge=0; } });
+addEventListener('keyup',e=>{ if(KEY[e.code]) input.keys[KEY[e.code]]=0; if(e.code==='KeyJ') input.keys.j=0; if(state==='play'){ if(e.code==='Space') P.release(); if(e.code==='KeyJ'&&P.charging) P.strike(P.charge<.2?0:P.charge); } });
+let triedFull=false; function goFull(){ if(triedFull||!matchMedia('(pointer: coarse)').matches) return; triedFull=true; addEventListener(HAS_TOUCH?'touchend':'pointerup',()=>{ try{ const r=document.documentElement.requestFullscreen?.(); r?.then(()=>screen.orientation?.lock?.('landscape')?.catch(()=>{})).catch(()=>{}); }catch{} },{once:true}); }
 
 /* ───────── 10 ด่าน คัตซีน คำใบ้ ───────── */
 let state='title', level=0, time=0, rt=0, ct=0, P=null, slowT=0, slowV=1, cutN=null;
 const slow=(v,t)=>{ slowV=v; slowT=t; };
 const timeScaleNow=()=>{ if(state==='cut') return cutScale; if(slowT>0) return slowV; if(state==='play'&&level===4&&P.charging&&P.mode!=='ground'&&P.flow>1) return .32; return 1; };
 let cutScale=1, tellT=0; function tell(t,d=2){ $('hint').textContent=t; $('hint').style.opacity=1; tellT=d; }
-const HELP={ run:['ลากนิ้วครึ่งซ้ายของจอเพื่อวิ่ง','L','up'], hit:['กดค้างครึ่งขวาเพื่อชาร์จ เข้าใกล้ข้อเท้าแล้วปล่อย','R','hold'], trap:['ปัดลงครึ่งขวาเพื่อวางกับดัก ล่อให้มันเหยียบ','R','down'], roll:['ปัดซ้ายหรือขวาเพื่อกลิ้งหลบ','R','side'], climb:['วิ่งชนขายักษ์เพื่อปีนขึ้นไป','L','up'], jump:['ปัดขึ้นเพื่อกระโดด','R','up'], sling:['ปัดขึ้นแล้วค้างนิ้วไว้ ปล่อยเพื่อพุ่งต่อ','R','upHold'] };
-const PLAN=[['run','hit','trap','roll','climb','jump'],['climb','trap'],['sling','climb'],['sling'],['sling']]; let todo=[];
-function done(k){ if(state!=='play') return; const i=todo.indexOf(k); if(i<0) return; todo.splice(i,1); if(tellT<=0||k===helpNow){ tellT=0; helpNow=null; helpWait=.7; } } let helpNow=null, helpWait=1;
+const HELP={ run:['ลากนิ้วฝั่งซ้ายเพื่อวิ่ง','L','up'], hit:['กดค้างฝั่งขวาให้ขวานเรืองแสง เข้าใกล้ข้อเท้าแล้วปล่อย','R','hold'], trap:['ปัดลงฝั่งขวาเพื่อวางกับดัก','R','down'], roll:['ปัดไปข้างๆ ฝั่งขวาเพื่อกลิ้งหลบ','R','side'], climb:['วิ่งชนขายักษ์เพื่อปีนขึ้นไป','L','up'], jump:['ปัดขึ้นฝั่งขวาเพื่อกระโดด','R','up'], sling:['ปัดขึ้นฝั่งขวาแล้วค้างไว้ ปล่อยนิ้วเพื่อพุ่งต่อ','R','upHold'], god:['ลอยอยู่ กดค้างฝั่งขวา เวลาจะช้าลง','R','hold'] };
+const PLAN=[['run','hit','trap','roll','climb','jump'],['climb','trap'],['sling','climb'],['sling'],['sling','god']]; let todo=[], helpT=0;
+function done(k){ if(state!=='play') return; const i=todo.indexOf(k); if(i<0) return; todo.splice(i,1); if(tellT<=0||k===helpNow){ tellT=0; helpNow=null; helpWait=.7; helpT=0; } } let helpNow=null, helpWait=1;
 function updHelp(dt){ const gh=$('ghost'); if(tellT>0){ tellT-=dt; gh.style.opacity=0; if(tellT<=0){ $('hint').style.opacity=0; helpWait=.4; } return; } if(state!=='play'||!todo.length){ gh.style.opacity=0; if(state!=='play'||!todo.length) $('hint').style.opacity=0; return; } helpWait-=dt; if(helpWait>0){ gh.style.opacity=0; $('hint').style.opacity=0; return; }
-  helpNow=todo[0]; const [t,side,k]=HELP[helpNow], q=rt%1.5/1.5, m=sm(.1,.6,q), D=view.h*.24; if($('hint').textContent!==t) $('hint').textContent=t; $('hint').style.opacity=1; let x=view.w*(side==='L'?.2:.8), y=view.h*.62, s=1, o=1-sm(.75,1,q); if(k==='up') y-=D*m; if(k==='down') y+=D*m; if(k==='side') x+=D*(m-.5)*(Math.floor(rt/1.5)%2?1:-1); if(k==='upHold'){ y-=D*sm(.05,.3,q); s=1+sm(.3,.9,q)*.7; } if(k==='hold') s=1+m*1.4; gh.style.opacity=o*.75; gh.style.transform=`translate(${x}px,${y}px) scale(${s})`; }
-function setup(n){ level=n; const L=L_(); if(G) G.dispose(); traps.forEach(t=>scene.remove(t.o)); traps=[]; paintSky(L.sky); ground.material.color.set(L.ground); P=P||new Player(); P.stand=false; G=new Giant(L); surfs=[...G.list,...pillars]; P.reset(V(0,0,-Math.max(17,L.H*.95))); G.yaw=Math.PI; cam3.snap(); todo=[...PLAN[n]]; helpWait=.8; tellT=0; slowT=0; $('gname').textContent=L.name; $('flow').innerHTML='<b><i></i></b>'.repeat(TUNE.stacks); $('traps').innerHTML='<i></i>'.repeat(L.traps); save(); }
-function show(id,v){ $(id).style.opacity=v?1:0; } function card(h,p){ $('card').children[0].textContent=h; $('card').children[1].textContent=p; show('card',!!h); }
+  helpT+=dt; if(helpT>8&&todo.length){ helpT=0; helpWait=todo.length>1?1.5:12; todo.push(todo.shift()); helpNow=null; return; } // ยังไม่ทำก็ไม่ค้างบังจอ สลับไปข้ออื่นก่อน
+  helpNow=todo[0]; const [t,side,k]=HELP[helpNow], q=rt%1.5/1.5, m=sm(.1,.6,q), D=view.h*.24; if($('hint').textContent!==t) $('hint').textContent=t; $('hint').style.opacity=1; let x=view.w*(side==='L'?.2:.8), y=view.h*.62, s=1, o=1-sm(.75,1,q); if(k==='up') y-=D*m; if(k==='down') y+=D*m; if(k==='side') x+=D*(m-.5)*(Math.floor(rt/1.5)%2?1:-1); if(k==='upHold'){ y-=D*sm(.05,.3,q); s=1-sm(.3,.45,q)*.18; } if(k==='hold'){ y+=(1-sm(0,.15,q))*-14; s=1-sm(.08,.2,q)*.18; } gh.style.opacity=o*.75; gh.style.transform=`translate(${x}px,${y}px) rotate(${side==='L'?18:-18}deg) scale(${s})`; }
+function setup(n){ level=n; const L=L_(); if(G) G.dispose(); traps.forEach(t=>scene.remove(t.o)); traps=[]; paintSky(L.sky); ground.material.color.set(L.ground); P=P||new Player(); P.stand=false; G=new Giant(L); surfs=[...G.list,...pillars]; P.reset(V(0,0,-Math.max(17,L.H*.95))); World.setup(L); Tools.setup(); Horse.setup(); G.yaw=Math.PI; cam3.snap(); todo=[...PLAN[n]]; helpWait=.8; helpT=0; tellT=0; slowT=0; $('gname').textContent=L.name; $('flow').innerHTML='<b><i></i></b>'.repeat(TUNE.stacks); $('traps').innerHTML='<i></i>'.repeat(L.traps); save(); }
+function show(id,v){ $(id).style.opacity=v?1:0; $(id).style.visibility=v?'visible':'hidden'; } function card(h,...p){ if(h){ $('card').children[0].textContent=h; $('card').children[1].replaceChildren(...p.map(t=>Object.assign(document.createElement('span'),{textContent:t}))); } show('card',!!h); }
 function titleText(){ const L=L_(); document.querySelector('#title .lv').textContent=`ด่าน ${level+1} จาก ${LEVELS.length}: ${L.name} สูง ${L.H} เมตร`; }
 function toTitle(){ state='title'; stage.classList.remove('cine'); card(''); show('hud',0); setup(level); titleText(); show('title',1); show('black',0); input.clear(); }
 function blink(fn){ show('black',1); setTimeout(()=>{ fn(); show('black',0); },320); }
-function intro(){ state='intro'; ct=0; show('title',0); show('hud',0); stage.classList.add('cine'); const L=L_(); card(L.name,`พลังของเธอ: ${L.power}. ${L.how}`); SND.roar(.9); }
-function menuTouch(dx){ if(state==='title'){ if(Math.abs(dx)>40){ setup((level+(dx<0?1:LEVELS.length-1))%LEVELS.length); titleText(); } else intro(); } else if(state==='intro'&&ct>.6) play(); else if(state==='cut'&&cutN==='end'&&ct>1){ const last=level===LEVELS.length-1; state='wait'; blink(()=>{ if(last){ level=0; toTitle(); } else { setup(level+1); intro(); } }); } }
-function play(){ state='play'; stage.classList.remove('cine'); card(''); show('hud',1); input.clear(); cam3.snap(); }
+function intro(){ state='intro'; ct=0; show('title',0); show('hud',0); stage.classList.add('cine'); const L=L_(); card(L.name,`พลังของเธอ: ${L.power}`,L.how); SND.roar(.9); }
+function menuTouch(dx,dy=0){ if(state==='title'){ if(Math.abs(dy)>40&&Math.abs(dy)>Math.abs(dx)) return; if(Math.abs(dx)>40){ setup((level+(dx<0?1:LEVELS.length-1))%LEVELS.length); titleText(); } else intro(); } else if(state==='intro'&&ct>.6) play(); else if(state==='cut'&&cutN==='end'&&ct>1){ const last=level===LEVELS.length-1; state='wait'; blink(()=>{ if(state!=='wait') return; if(last){ level=0; toTitle(); } else { setup(level+1); intro(); } }); } }
+function play(){ state='play'; show('title',0); show('black',0); stage.classList.remove('cine'); card(''); show('hud',1); input.clear(); cam3.snap(); }
 function lose(){ state='lost'; ct=0; slow(.25,1); input.clear(); card('โดนจัดหนัก','ลุกใหม่ ลองอีกที'); setTimeout(()=>{ if(state!=='lost') return; blink(()=>{ if(state!=='lost') return; setup(level); play(); }); },1500); }
 /* คัตซีนจบด่าน 3 ช็อต: ฟันช้า → ยักษ์ล้มมุมกว้าง → ยืนบนซาก */
 let shotV=null;
@@ -490,36 +507,6 @@ function cutscene(dt,rdt){ const s=G.s,w=G.weak[4]; ct+=rdt;
   if(cutN==='fall'){ const q=sm(.15,1.65,G.top), {d,l0,l1,D0,D1}=shotV, look=l0.clone().lerp(l1,q), D=lerp(D0,D1,q)-Math.min(ct,6)*.25; if(G.fell&&!G.fellT) G.fellT=ct; cutScale=G.top>.9&&!G.fell?.6:1; cam3.shot(add(look,d,D).setY(lerp(.5,.25,q)*s+.9),look,46,rdt);
     if((G.fellT&&ct>G.fellT+1.9)||ct>14){ cutN='end'; ct=0; P.mode='cine'; P.stand=true; const t=G.B.torso, p=t.a.clone().lerp(t.b,.55), f=G.f; let bs=1e9; for(let i=0;i<12;i++){ const a=i*.5236, dir=V(Math.sin(a),0,Math.cos(a)), c=add(p,dir,8*s).setY(4*s), sc=posts(c,p,1.2)*3-cam3.clear(add(p,UP,1.3*s+1),dir,6*s,.5)/(6*s)*2-dir.dot(G.side)*G.camSide*.6-dir.dot(f)*.4; if(sc<bs){ bs=sc; shotV={a}; } } shotV.told=false; } else return; }
   const t=G.B.torso, top=topOf(t.a.clone().lerp(t.b,.55)); P.pos.copy(top); P.up.copy(UP); P.vel.set(0,0,0); const k=sm(0,6.5,ct), a=shotV.a-.35+ct*.05, R=lerp(4.8,3+6*s,k), dir=V(Math.sin(a),0,Math.cos(a)); P.fwd.copy(dir); const eye=add(add(top,dir,R),UP,lerp(.5,2.6*s,k)); for(let i=0;i<8;i++){ const m=nearest(eye).d; if(m>.8) break; eye.y+=.8-m; } cam3.shot(eye,add(top,UP,lerp(1,-.9*s,k)),lerp(42,50,k),rdt);
-  if(!shotV.told&&ct>.9){ shotV.told=true; const L=L_(), nx=LEVELS[level+1], sp=`เร็วสุด ${Math.round(P.stats.top*3.6)} กม./ชม.`; card(`ล้ม${L.name}แล้ว`,nx?`เวลา ${Math.round(P.stats.t)} วินาที ${sp} ได้${nx.power}แล้ว แตะเพื่อไปต่อ`:`${sp} ล้มครบทุกตัวแล้ว แตะเพื่อกลับหน้าแรก`); SND.ding(); } }
+  if(!shotV.told&&ct>.9){ shotV.told=true; const L=L_(), nx=LEVELS[level+1], sp=`เร็วสุด ${Math.round(P.stats.top*3.6)} กม./ชม.`; card(`ล้ม${L.name}แล้ว`,`เวลา ${Math.round(P.stats.t)} วินาที ${sp}`,nx?`ได้พลังใหม่: ${nx.power}`:'ล้มครบทุกตัวแล้ว',nx?'แตะเพื่อไปต่อ':'แตะเพื่อกลับหน้าแรก'); SND.ding(); } }
 const save=()=>{ try{ localStorage.setItem('giant-level',level); }catch{} };
 
-/* ───────── 11 ลูปหลัก ───────── */
-let lastT=0, frames=0;
-function hud(dt){ $('hp').firstChild.style.transform=`scaleX(${G.final?0:G.hp/G.maxHp})`; const u=100/TUNE.stacks; [...$('flow').children].forEach((b,i)=>b.firstChild.style.transform=`scaleX(${clamp((P.flow-i*u)/u,0,1)})`); $('flow').className=P.stacks>=TUNE.stacks?'full':''; [...$('traps').children].forEach((e,i)=>e.className=i<P.trapN?'':'off'); $('hurt').style.opacity=state==='title'||state==='cut'?0:clamp((100-P.hp)/85,0,1); const w=+$('white').style.opacity; if(w>0) $('white').style.opacity=Math.max(0,w-3.6*dt); }
-/* เลื่อนกล้องเงาทีละช่องพิกเซลพอดี ขอบเงาจะได้ไม่คลานตอนวิ่ง */
-const shC=V(), shX=V().crossVectors(UP,SUN).normalize(), shY=V().crossVectors(SUN,shX);
-function shSnap(c,R){ const sc=sun.shadow.camera, w=2*(Math.abs(sc.right-R)>4?R:sc.right)/sun.shadow.mapSize.x, x=c.dot(shX), y=c.dot(shY); c.addScaledVector(shX,Math.round(x/w)*w-x).addScaledVector(shY,Math.round(y/w)*w-y); }
-function sim(rdt){ rt+=rdt; input.tick(); if(slowT>0) slowT-=rdt; const total=rdt*timeScaleNow(), n=Math.max(1,Math.ceil(total*90)), dt=total/n;
-  for(let i=0;i<n;i++){ time+=dt; if(state==='play'||state==='lost') P.update(dt); G.update(dt,state==='play'); if(P.mode==='body') P.pos.copy(P.surf.world(P.l)); updTraps(dt); if(state==='play'&&level===4&&P.charging&&P.mode!=='ground') P.gain(-16*dt); if(state!=='play'&&state!=='lost'&&state!=='cut') P.speed=0; P.animate(dt); }
-  if(state==='play'||state==='lost') cam3.follow(rdt); else if(state==='cut'||state==='wait') cutscene(total,rdt); else if(state==='title'){ const a=rt*.12+2.6, s=G.s; cam3.shot(add(G.pos,V(Math.sin(a)*11*s,1.4*s,Math.cos(a)*11*s)),add(G.pos,UP,5.1*s),50,rdt); } else if(state==='intro'){ ct+=rdt; const k=sm(0,3.4,ct), s=G.s; cam3.shot(add(add(P.pos,G.side,lerp(2.6,1,k)),V(0,lerp(.7,.9,k),lerp(-3.2,-5.5,k))),add(G.pos,UP,lerp(1.5,4.4,sm(.1,.8,k))*s),lerp(66,70,k),rdt); cam3.from={p:cam.position.clone(),q:cam.quaternion.clone(),f:cam.fov,t:0}; if(ct>4.6) play(); }
-  FX.update(total,rdt); wind(rdt); updHelp(rdt); hud(rdt); const c=shC.copy(P.pos).setY(0).lerp(G.pos,.5), R=clamp(L_().H*1.25+P.pos.distanceTo(G.pos)*.5,28,95), sc=sun.shadow.camera; shSnap(c,R); sun.target.position.copy(c); sun.position.copy(c).addScaledVector(SUN,140); if(Math.abs(sc.right-R)>4){ sc.left=sc.bottom=-R; sc.right=sc.top=R; sc.near=10; sc.far=320; sc.updateProjectionMatrix(); } sky.position.copy(cam.position).setY(0); }
-function loop(t){ requestAnimationFrame(loop); const raw=(t-lastT)/1000; lastT=t; if(document.hidden||paused||lost){ q.reset(); return; }
-  quality(raw); sim(clamp(raw,.001,.05)); if(half) ren.shadowMap.needsUpdate=!(frames&1); ren.render(scene,cam); frames++; }
-/* ปรับความคมภาพเอง: ดูเฉลี่ยทีละวินาที ช้าสองวินาทีติด=ลด ลื่นนาน=ลองเพิ่มกลับ
-   ถ้าลดจนสุดแล้วไม่เร็วขึ้น (เช่น โหมดประหยัดแบต iPhone ล็อก 30 ภาพ) คืนความคมเดิมแล้วเลิกปรับ */
-const q={ t:0,n:0,bad:0,good:0,wait:15,top:0,topMs:0,raised:false,off:false, reset(){ this.t=this.n=this.bad=0; } }; let half=false;
-function setCap(v){ cap=v; q.reset(); q.good=0; half=cap<=1&&cap<q.top; ren.shadowMap.autoUpdate=!half; resize(); }
-function quality(raw){ if(q.off) return; if(raw>.25){ q.reset(); return; } q.t+=raw; q.n++; if(q.t<1) return; const ms=q.t/q.n*1000; q.t=q.n=0;
-  if(!q.top) q.top=cap=Math.min(devicePixelRatio||1,cap);
-  if(ms>19.5){ q.good=0; if(++q.bad<2) return; if(cap>=q.top) q.topMs=ms; if(q.raised){ q.wait*=3; q.raised=false; } // เพิ่มแล้วไม่ไหว รอนานขึ้นก่อนลองใหม่
-    if(cap>.75) setCap(Math.max(.75,cap-(ms>36?.5:.25))); else if(ms>q.topMs*.92){ setCap(q.top); q.off=true; } }
-  else { q.bad=0; if(++q.good>=q.wait&&cap<q.top){ setCap(Math.min(q.top,cap+.25)); q.raised=true; } else if(q.good>=3) q.raised=false; } }
-/* การ์ดจอหลุด (iPhone ชอบเป็นตอนสลับแอป): หยุดเกมรอ three สร้างใหม่ ถ้าไม่กลับมาใน 4 วิ เปิดหน้าใหม่ที่ด่านเดิม */
-let lost=false, lostT=0; const lostWait=()=>{ clearTimeout(lostT); if(lost&&!document.hidden) lostT=setTimeout(()=>{ if(lost&&!document.hidden) location.reload(); },4000); };
-$('c').addEventListener('webglcontextlost',e=>{ e.preventDefault(); lost=true; input.clear(); lostWait(); }); $('c').addEventListener('webglcontextrestored',()=>{ lost=false; clearTimeout(lostT); ren.shadowMap.needsUpdate=true; });
-addEventListener('visibilitychange',lostWait);
-let paused=false; addEventListener('visibilitychange',()=>input.clear()); addEventListener('blur',()=>input.clear());
-function boot(d){ let n=d&&d.level; if(n===undefined) try{ n=+localStorage.getItem('giant-level')||0; }catch{} resize(); setup(clamp(n|0,0,LEVELS.length-1)); toTitle(); $('load').remove(); requestAnimationFrame(loop); }
-window.GAME={ cam, get P(){return P;}, get G(){return G;}, get state(){return state;}, get level(){return level;}, get cut(){return cutN;}, get todo(){return todo;}, cam3, input, setup, play, win, sim, traps:()=>traps, pause(v){paused=v;}, render(){ ren.render(scene,cam); } }; // ไว้ทดสอบ
-const hot=window.claude?.hot; hot?.snapshot?.(()=>({level})); if(hot?.ready) hot.ready(boot); else boot(hot?.data);
-}
