@@ -62,7 +62,7 @@ const UI=(()=>{
     css($('folk'),'display',v.pplAll?'':'none'); txt($('folk').lastChild,v.ppl);
     const k=kit(); [...$('kit').children].forEach((e,i)=>{ const n=k[KIT[i]]; css(e,'display',n===undefined?'none':''); txt(e.lastChild,n||0); cls(e,n>0?'':'off'); }); }
   /* ลูกศรชี้ของสำคัญที่อยู่นอกจอ */
-  const arrows=[], cv=V(), CALM=/^(idle|hop|fake|pound|hold|walk|run|turn|kneel|dead|sleep|heal|wake|recover|rest|flee|toCave|stun|pinned|pin)$/;
+  const arrows=[], cv=V(), CALM=/^(idle|hop|fake|pound|hold|walk|run|turn|kneel|dead|sleep|heal|wake|recover|rest|stuck|tired|dizzy|wallow|fetch|flee|toCave|stun|pinned|pin)$/;
   function off(p){ cv.copy(p).applyMatrix4(cam.matrixWorldInverse); const t=Math.tan(cam.fov*Math.PI/360), z=-cv.z, x=cv.x/(t*cam.aspect), y=cv.y/t; return z>.1&&Math.abs(x)<z*.96&&Math.abs(y)<z*.94?null:[x*view.w,y*view.h]; }
   function point(list){ const W=view.w,H=view.h, l=46+sx, r=W-46-sx, t=H*.36, b=H-92, cx=W/2, cy=(t+b)/2, used=[];
     while(arrows.length<list.length){ const e=document.createElement('div'); e.innerHTML='<b></b><span></span>'; $('edge').append(e); arrows.push(e); }
@@ -100,7 +100,7 @@ const UI=(()=>{
     /* เปิดด่าน: เห็นหมู่บ้านก่อน แล้วค่อยตัดไปที่ยักษ์ */
     introCam(dt){ const A=3, was=ct; ct+=dt; const s=G.s;
       if(ct<A&&World.total>0){ const k=ct/A, c=World.center, d=unit(flat(c).sub(G.pos),V(0,0,-1)), r=V(d.z,0,-d.x); cam3.shot(add(add(c,d,lerp(27,21,k)),r,lerp(13,8,k)).setY(lerp(5,9,sm(0,1,k))),add(c,UP,lerp(2,1+G.L.H*.12,k)).lerp(V(G.pos.x,G.L.H*.4,G.pos.z),.18*k),54,dt); return; }
-      if(World.total>0?was<A:was===0){ const L=L_(); card(L.name,`อาวุธในมือ: ${Weapons.def[P.weapon].name}`,Weapons.def[P.weapon].how); SND.roar(.9); } if(!(World.total>0)&&ct<A) ct=A;
+      if(World.total>0?was<A:was===0){ const L=L_(); card(L.name,...[L.story].filter(Boolean),`อาวุธในมือ: ${Weapons.def[P.weapon].name}`,Weapons.def[P.weapon].how); SND.roar(.9); } if(!(World.total>0)&&ct<A) ct=A;
       const t=ct-A, k=sm(0,2.6,t); cam3.shot(add(add(P.pos,G.side,lerp(2.6,1,k)),V(0,lerp(.7,.9,k),lerp(-3.2,-5.5,k))),add(G.pos,UP,lerp(1.5,4.4,sm(.1,.8,k))*s),lerp(66,70,k),dt); cam3.from={p:cam.position.clone(),q:cam.quaternion.clone(),f:cam.fov,t:0}; if(t>3.6) play(); } };
 })();
 function updHelp(){} // รวมอยู่ใน UI.tick แล้ว

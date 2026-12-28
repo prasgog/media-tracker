@@ -6,17 +6,34 @@ if (!window.THREE) { $('load').textContent = 'โหลดตัววาดภ�
 const T = THREE;
 
 /* ───────── 1 ค่าปรับสมดุล (แก้ตรงนี้ที่เดียว) ───────── */
+/* หนึ่งแถว = หนึ่งศึก  beast=สัตว์ el=ธาตุ pack=มากันแบบไหน (pack.js) forbid=จุดม่วงห้ามตี (ชื่อจุดอยู่ใน Beasts.spots) ray=ยิงแสงตาได้กี่รอบ
+   power/how = ข้อความเปิดศึก  drop=ของที่ได้เมื่อชนะ (อาวุธ web|axe|blades|wings หรือของ flask|stake|trap) ข้อความ power ของแถวถัดไปต้องตรงกัน
+   run/body/dmg/traps = ค่ากลางของผู้เล่น อาวุธไปคูณต่อเอง */
 const LEVELS = [
-  { name:'ยักษ์ตอไม้', H:13, hp:2100,  skin:0x6b4a3a, plate:0x4d6b3a, sky:[0xf6b48a,0xd96a5a], ground:0xa8694c, tempo:.85,
-    power:'ขวานเล่มเดียว', how:'วิ่งเก็บหลอด แล้วฟันข้อเท้าให้มันล้ม', run:9,  body:3.4, dmg:1,   traps:3 },
-  { name:'ยักษ์หิน', H:19, hp:3700,  skin:0x6d6570, plate:0x9a8f86, sky:[0xf3cf8e,0xc97b4a], ground:0x9c7a4d, tempo:.95,
-    power:'รองเท้าปีน', how:'วิ่งไต่ตัวมันได้เต็มสปีด ตอกหมุดครบ 3 ดอก มันขยับไม่ได้', run:11.5, body:11, dmg:1.35, traps:4 },
-  { name:'ยักษ์เขายาว', H:27, hp:4600, skin:0x7a3b3b, plate:0xe8d8b8, sky:[0xf29a9a,0x8f3f63], ground:0x8a4f55, tempo:1,
-    power:'ใยโหน', how:'ปัดขึ้นค้างเพื่อโหน ปล่อยนิ้วเพื่อเหวี่ยงตัวออกไป', run:13, body:13, dmg:1.8, traps:5 },
-  { name:'ยักษ์เหล็ก', H:37, hp:9500, skin:0x46505c, plate:0xb4442c, sky:[0xf7c9a0,0xb5524a], ground:0x7d5a50, tempo:1.1,
-    power:'สลิงคู่', how:'ปัดไปทางไหน พุ่งไปทางนั้น ค้างนิ้วไว้เพื่อให้สลิงดึงต่อ', run:15, body:16, dmg:2.5, traps:6 },
-  { name:'ราชายักษ์', H:52, hp:14000, skin:0x3a2436, plate:0xf0c040, sky:[0xff8f6b,0x5a1f4a], ground:0x6e3a4a, tempo:1.2,
-    power:'พลังเทพ', how:'กดค้างกลางอากาศ เวลาจะช้าลง ปล่อยแล้วฟันทะลุ', run:19, body:23, dmg:3.8, traps:8 },
+  { name:'หมูป่าเขี้ยวตอ', beast:'boar', H:14, hp:2700, skin:0x9a6248, plate:0x3a2420, sky:[0xf6b48a,0xd96a5a], ground:0xa8694c, tempo:.9, forbid:['belly'], drop:'web',
+    story:'มันขวิดหมู่บ้านทุกคืน', power:'พลังดิบ', how:'ล่อให้พุ่งชนเสา เขี้ยวจะติด แล้วรีบฟัน', run:11, body:8, dmg:1.3, traps:4 },
+  { name:'ลิงขโมยฟ้า', beast:'monkey', H:17, hp:3200, skin:0xa8632f, plate:0x5a2f1c, sky:[0xf3cf8e,0xc97b4a], ground:0x9c7a4d, tempo:1, forbid:['tail'], drop:'axe',
+    story:'ของในบ้านหายหมด มันเก็บไว้บนเสา', power:'ใยโหน', how:'มันชอบทำตามเรา กลิ้งล่อสามที มันจะเวียนหัว', run:11.5, body:9, dmg:1.4, traps:4 },
+  { name:'โคถอนเสา', beast:'ox', H:20, hp:3700, skin:0xcfae86, plate:0x6a4630, sky:[0xf7c9a0,0xb5524a], ground:0x9a6a4c, tempo:.95, forbid:['back'], drop:'blades',
+    story:'เสาหินหายไปทีละต้น', power:'ขวาน', how:'มันถือเสาอยู่ ให้เข้าไปชิดตัว ฟันศอกให้มันทำหล่น', run:12, body:10, dmg:1.5, traps:5 },
+  { name:'ช้างกลืนลม', beast:'elephant', H:25, hp:4200, skin:0x7c8088, plate:0xc79a3a, sky:[0xe8d2b0,0x8f7a86], ground:0x9b8068, tempo:.9, forbid:['belly','brow'], drop:'wings',
+    story:'ลมหายใจมันดูดหลังคาไปทั้งแถบ', power:'ดาบคู่', how:'มันดูด ให้หมอบ คลื่นพื้นมา ให้กระโดด', run:12, body:11, dmg:1.6, traps:5 },
+  { name:'ควายไฟขี้โมโห', beast:'buffalo', el:'fire', H:23, hp:4600, skin:0x4c4858, plate:0x9a8a74, sky:[0xffa060,0x6a2430], ground:0x7a4438, tempo:1.05, forbid:['brow','back'], drop:'flask',
+    story:'ใครมองหน้ามัน บ้านคนนั้นไหม้', power:'ปีก', how:'อย่าตีรัว มันโกรธง่าย รอให้มันหอบแล้วค่อยรุม', run:12.5, body:12, dmg:1.7, traps:5 },
+  { name:'สองพี่น้องหมูโค', beast:'boar', beast2:'ox', pack:'brothers', H:20, hp:3100, skin:0x8a5a48, plate:0x2e2a34, sky:[0xf29a9a,0x8f3f63], ground:0x8a4f55, tempo:1, forbid:['belly'], drop:'stake',
+    story:'พี่พุ่ง น้องทุบ มาด้วยกันเสมอ', power:'ยาเพิ่ม', how:'ล่อพี่ให้พุ่งชนน้อง', run:12.5, body:12, dmg:1.8, traps:6 },
+  { name:'แรดเกราะลาวา', beast:'rhino', el:'lava', H:29, hp:4900, skin:0x78808e, plate:0x9aa0a8, sky:[0xff8f5b,0x4a1a2a], ground:0x4e3638, tempo:1, forbid:['shoulder'], drop:'web',
+    story:'มันเดินผ่านที่ไหน พื้นแตกเป็นไฟ', power:'หมุดเพิ่ม', how:'เกราะฟันไม่เข้า ล่อให้ชนเสาจนเกราะแตก', run:13, body:14, dmg:1.9, traps:6 },
+  { name:'ลิงร้อยเงา', beast:'monkey', pack:'mirage', ray:1, H:24, hp:5200, skin:0x5a4a7a, plate:0xd8c890, sky:[0xb9a0d8,0x3a2a5a], ground:0x6a5570, tempo:1.1, forbid:['tail','belly'], drop:'stake',
+    story:'เห็นห้าตัว จริงตัวเดียว', power:'ใยเพิ่ม', how:'ตัวจริงมีเงาและเท้าทำฝุ่นฟุ้ง', run:13, body:14, dmg:2, traps:6 },
+  { name:'โคหมอกขาว', beast:'ox', pack:'fog', ray:2, H:32, hp:6100, skin:0xd8d4cc, plate:0x5a6470, sky:[0xd8dde0,0x8a949c], ground:0x87827c, tempo:1, forbid:['back','knee'], drop:'flask',
+    story:'ได้ยินเสียงฝีเท้า แต่มองไม่เห็น', power:'หมุดเพิ่ม', how:'มองหาตาแดงในหมอก แล้วฟังเสียงเท้า', run:13.5, body:16, dmg:2.1, traps:7 },
+  { name:'แรดฝาแฝด', beast:'rhino', pack:'twins', H:27, hp:4000, skin:0x6a5a52, plate:0xc8b08a, sky:[0xf0c890,0xa05a48], ground:0x8d6a4e, tempo:1.1, forbid:['shoulder','brow'], drop:'trap',
+    story:'ตัวหนึ่งเจ็บ อีกตัวโกรธแทน', power:'ยาเพิ่ม', how:'ล้มให้ใกล้กัน ไม่งั้นอีกตัวจะปลุก', run:13.5, body:16, dmg:2.2, traps:7 },
+  { name:'หมูระเบิดแยกร่าง', beast:'boar', el:'bomb', pack:'split', H:34, hp:6200, skin:0x6e5a3a, plate:0x3c4a2a, sky:[0xd8d070,0x5a5a2a], ground:0x76683e, tempo:1.1, forbid:['belly','knee'], drop:'web',
+    story:'ยิ่งผ่า ยิ่งมีหลายตัว', power:'กับดักเพิ่ม', how:'มันพองตัวเมื่อไร ฟันถุงเหลืองให้แตก หรือวิ่งหนีให้ไกล', run:14, body:18, dmg:2.3, traps:7 },
+  { name:'พญาควายโลกันตร์', beast:'buffalo', el:'lava', ray:2, H:48, hp:9400, skin:0x43344c, plate:0xf0b040, sky:[0xff7a4b,0x3a0f2a], ground:0x4a2a34, tempo:1.15, forbid:['brow','back'], drop:null,
+    story:'เจ้าของสัตว์ทั้งหมด โกรธที่สุดในโลก', power:'ใยเพิ่ม', how:'รอให้มันโกรธจนหมดแรง แล้วเอาคืนให้หมด', run:15, body:22, dmg:2.6, traps:8 },
 ];
 const TUNE = {
   fallSafe:31,         // ตกเร็วกว่านี้เจ็บ (สูงราว 20 เมตร) เว้นแต่ม้ารับหรือปัดลงกระแทก
@@ -123,49 +140,43 @@ const nDs=[], nT=V(); // ที่พักค่าชั่วคราว เ
 function normalAt(p){ const n=V(), c=surfs.length; let m=1e9; for(let i=0;i<c;i++){ const d=nDs[i]=surfs[i].dist(p); if(d<m) m=d; } for(let i=0;i<c;i++) if(nDs[i]-m<1.4){ surfs[i].dist(p,nT); n.addScaledVector(nT,Math.exp((m-nDs[i])*4)); } return unit(n,UP); }
 
 /* ───────── 6 ยักษ์ ───────── */
-let G=null;
+let G=null; const kV=V();
 class Giant {
-  constructor(L){ this.L=L; const s=this.s=L.H/10; this.pos=V(0,0,0); this.yaw=Math.PI; this.move=V(); this.maxHp=this.hp=L.hp; this.slow=Math.pow(1.5/s,.35)*L.tempo;
-    this.act={k:'idle',t:0}; this.cd=2.5; this.onT=0; this.kneel=new Spring1(); this.pitch=new Spring1(); this.roll=new Spring1(); this.twist=new Spring1(); this.hip=new Spring1(4.6*s); this.off=new Spring(V());
+  constructor(L){ this.L=L; const s=this.s=this.s0=L.H/10, sh=this.sh=Beasts.shape(L.beast), R=(k,a,b)=>{ const m=sh.r[k]||1; return S(a*(m[0]||m),b*(m[1]||m)); }; this.k=1; /* k=ตัวโตกี่เท่า */ this.pos=V(0,0,0); this.yaw=Math.PI; this.move=V(); this.maxHp=this.hp=L.hp; this.slow=Math.pow(1.5/s,.35)*L.tempo;
+    this.act={k:'idle',t:0}; this.cd=2.5; this.onT=0; this.kneel=new Spring1(); this.pitch=new Spring1(); this.roll=new Spring1(); this.twist=new Spring1(); this.hip=new Spring1(4.6*s*sh.lg); this.off=new Spring(V());
     this.kneelT=0; this.phase=0; this.dead=false; this.top=0; this.topV=0; this.stag=0; this.trips=0; this.flash=0; this.final=false; this.look=new Spring(V(0,0,-1)); this.hist=[]; this.boulder=null;
-    const S=(a,b)=>Object.assign(new Surf(a*s,b*s,true),{own:this}), B=this.B={ pelvis:S(.75,.75),torso:S(.85,1.15),chest:S(.75,.75),neck:S(.45,.45),head:S(.66,.6) };
-    for(const i of [0,1]){ B['ua'+i]=S(.5,.42); B['fa'+i]=S(.42,.38); B['ha'+i]=S(.44,.4); B['th'+i]=S(.64,.47); B['sh'+i]=S(.47,.36); B['ft'+i]=S(.36,.32); }
+    const S=(a,b)=>Object.assign(new Surf(a*s,b*s,true),{own:this}), B=this.B={ pelvis:R('pelvis',.75,.75),torso:R('torso',.85,1.15),chest:R('chest',.75,.75),neck:R('neck',.45,.45),head:R('head',.66,.6) };
+    for(const i of [0,1]){ B['ua'+i]=R('ua',.5,.42); B['fa'+i]=R('fa',.42,.38); B['ha'+i]=R('ha',.44,.4); B['th'+i]=R('th',.64,.47); B['sh'+i]=R('sh',.47,.36); B['ft'+i]=S(.36,.32); }
     this.group=new T.Group(); scene.add(this.group); this.ghost=mat(L.skin,{transparent:true,opacity:.28,depthWrite:false}); this.skin=mat(L.skin); this.plate=mat(L.plate);
     this.feet=[-1,1].map(k=>({p:V(k*.8*s,.36*s,0),from:V(),to:V(),t:1,dur:1})); this.hands=[-1,1].map(k=>new Spring(V(k*2*s,4*s,0))); this.handT=[V(),V()]; this.handW=[6,6];
     this.pose(0); this.meshes={};
     for(const k in B){ const b=B[k], o=this.meshes[k]=mesh(capsuleGeo(b.ra,b.rb,b.len),this.skin,this.group); o.matrixAutoUpdate=false; o.frustumCulled=false; }
     const deco=(bone,m,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,g=BOX)=>{ const o=mesh(g,m,this.meshes[bone]); o.position.set(x*s,y*s,z*s); o.scale.set(sx*s,sy*s,sz*s); o.rotation.set(rx,ry,rz); return o; };
-    const eye=this.eye=glow(0xffe14d), cone=new T.ConeGeometry(.5,1,6), dark=mat(0x24141c);
+    const eye=this.eye=glow(0xffe14d), dark=mat(0x24141c); // หน้า เขา หู หาง ขน อยู่ใน beasts.js
     // หน้าอยู่ทาง +z ของหัว
-    deco('head',eye,.24,.5,.58,.2,.1,.1); deco('head',eye,-.24,.5,.58,.2,.1,.1); deco('head',this.plate,0,.68,.5,.95,.16,.35); deco('head',this.skin,0,.28,.62,.2,.3,.25);
     this.jaw=deco('head',dark,0,-.02,.5,.6,.2,.3); 
-    if(L.H>25) for(const k of [-1,1]) deco('head',this.plate,k*.7,.95,0,.28,L.H>45?1.3:1.0,.28,0,0,-k*.7,cone);
-    if(L.H>45) for(let i=-1;i<2;i++) deco('head',this.plate,i*.32,1.35-Math.abs(i)*.1,.1,.22,.7,.22,0,0,-i*.25,cone);
-    if(L.H<16) for(let i=0;i<5;i++) deco('head',this.plate,rnd(-.4,.4),1.15,rnd(-.3,.3),.4,.7,.4,rnd(-.4,.4),0,rnd(-.4,.4),cone);
-    for(const i of [0,1]){ deco('ua'+i,this.plate,0,.1,0,1.2,.7,1.2); deco('sh'+i,this.plate,0,.7,.35,.6,1.1,.3); deco('fa'+i,this.plate,0,1,0,.95,.35,.95); }
-    deco('torso',this.plate,0,1.5,1,1.5,.9,.35); deco('pelvis',dark,0,.55,.0,.9,1.5,1.75,0,0,0);
-    this.weak=[['ankle0','sh0',2.1,.08],['ankle1','sh1',2.1,.08],['elbow0','fa0',.05,.065],['elbow1','fa1',.05,.065],['nape','neck',.3,0]].map(([id,bone,t,w])=>{ const b=B[bone], big=id==='nape';
+    this.weak=[['ankle0','sh0',2.1,.08],['ankle1','sh1',2.1,.08],['elbow0','fa0',.05,.065],['elbow1','fa1',.05,.065],['nape','neck',.3,0]].map(([id,bone,t0,w])=>{ const b=B[bone], t=Math.min(t0,b.len/s*.9), big=id==='nape';
       const o=mesh(new T.IcosahedronGeometry(big?.34*s:.25*s,0),glow(0xffe14d),this.meshes[bone],false); const l=V(0,t*s,-(lerp(b.ra,b.rb,clamp(t*s/b.len,0,1))+.02*s)); o.position.copy(l);
       const mk=new T.Sprite(new T.SpriteMaterial({map:markTex,color:0xffe14d,depthTest:false,transparent:true,opacity:.6,fog:false})); scene.add(mk);
       return {id,b,l,o,mk,hp:w*L.hp,max:w*L.hp,broken:false,pos:V(),kind:id.replace(/\d/,'')}; });
-    this.pose(0); }
+    Beasts.dress(this); this.pose(0); }
   dispose(){ scene.remove(this.group); this.group.traverse(o=>{ if(o.geometry&&o.geometry!==BOX) o.geometry.dispose(); }); this.weak.forEach(w=>scene.remove(w.mk)); if(this.boulder){ scene.remove(this.boulder.o); this.boulder.o.geometry.dispose(); } }
   get f(){ return V(Math.sin(this.yaw),0,Math.cos(this.yaw)); }
   get side(){ return V(Math.cos(this.yaw),0,-Math.sin(this.yaw)); }
   /* จัดท่าทั้งตัวจากเป้าหมายไม่กี่จุด: สะโพก ลำตัว มือ เท้า */
   pose(dt){ const s=this.s,B=this.B,f=this.f,r=this.side, k=this.kneel.x, w=9*this.slow;
-    const pit=this.pitch.x+this.top*1.32, u=UP.clone().multiplyScalar(Math.cos(pit)).addScaledVector(f,Math.sin(pit)).applyAxisAngle(f,this.roll.x), tf=f.clone().multiplyScalar(Math.cos(pit)).addScaledVector(UP,-Math.sin(pit)).applyAxisAngle(f,this.roll.x);
+    const sh=this.sh, pit=this.pitch.x+this.top*1.32+sh.hunch*(1-sm(.2,1,this.pitch.x))*(1-sm(0,.3,this.top)), u=UP.clone().multiplyScalar(Math.cos(pit)).addScaledVector(f,Math.sin(pit)).applyAxisAngle(f,this.roll.x), tf=f.clone().multiplyScalar(Math.cos(pit)).addScaledVector(UP,-Math.sin(pit)).applyAxisAngle(f,this.roll.x);
     const tr=r.clone().applyAxisAngle(f,this.roll.x).applyAxisAngle(u,this.twist.x), cf=tf.clone().applyAxisAngle(u,this.twist.x);
     let P=add(this.pos,UP,this.hip.x).add(this.off.x);
-    if(this.top>0){ const a=this.top, hx=-.85*s, hy=2.15*s, K=add(this.pos,f,.85*s); K.y=.4*s; P=add(add(K,f,hx*Math.cos(a)+hy*Math.sin(a)),UP,hy*Math.cos(a)-hx*Math.sin(a)); }
-    this.P=P; const C=add(P,u,2.6*s), N=add(C,u,.55*s), look=unit(this.look.x), hu=unit(add(u,look,-.12)), Hb=add(N,unit(add(u,cf,.25)),.75*s);
-    B.pelvis.place(add(P,r,-.5*s),add(P,r,.5*s),tf,dt); B.torso.place(add(P,u,.3*s),C,cf,dt); B.chest.place(add(C,tr,-1.05*s),add(C,tr,1.05*s),cf,dt); B.neck.place(N,Hb,cf,dt); B.head.place(Hb,add(Hb,hu,.7*s),look,dt);
-    for(const i of [0,1]){ const g=i?1:-1, sh=add(add(C,tr,1.55*g*s),u,-.05*s);
-      const ax=unit(this.hands[i].x.clone().sub(sh)), pw=unit(add(add(tr.clone().multiplyScalar(g*.8),cf,-.8),u,-.4)), E=this.el||(this.el=[]), old=unit(reject(E[i]||pw,ax),unit(reject(pw,ax))); E[i]=dt>0?unit(reject(add(old,reject(pw,ax),7*this.slow*dt),ax),old):old; const [e,hnd]=ik(sh,this.hands[i].x,1.9*s,1.85*s,E[i]), d=unit(hnd.clone().sub(e));
-      B['ua'+i].place(sh,e,cf,dt,true); B['fa'+i].place(e,hnd,cf,dt,true); B['ha'+i].place(hnd,add(hnd,d,.55*s),cf,dt,true);
-      const h=add(add(P,r,.55*g*s),u,-.2*s), [kn,an]=ik(h,this.feet[i].p,2.45*s,2.35*s,add(f,r,g*.18));
+    if(this.top>0){ const a=this.top, hx=-.85*s, hy=(2.5*sh.lg-.35)*s, K=add(this.pos,f,.85*s); K.y=(.4+sh.fat*sm(0,1.4,a))*s; P=add(add(K,f,hx*Math.cos(a)+hy*Math.sin(a)),UP,hy*Math.cos(a)-hx*Math.sin(a)); }
+    this.P=P; const C=add(P,u,sh.tl*s), N=add(C,u,sh.nk*s), look=unit(this.look.x), hu=unit(add(u,look,-.12)), Hb=add(N,unit(add(u,cf,sh.nf)),sh.nl*s);
+    B.pelvis.place(add(P,r,-.5*s),add(P,r,.5*s),tf,dt); B.torso.place(add(P,u,.3*s),C,cf,dt); B.chest.place(add(C,tr,(.5-sh.sw)*s),add(C,tr,(sh.sw-.5)*s),cf,dt); B.neck.place(N,Hb,cf,dt); B.head.place(Hb,add(Hb,hu,.7*s),look,dt);
+    for(const i of [0,1]){ const g=i?1:-1, so=add(add(C,tr,sh.sw*g*s),u,-.05*s);
+      const ax=unit(this.hands[i].x.clone().sub(so)), pw=unit(add(add(tr.clone().multiplyScalar(g*.8),cf,-.8),u,-.4)), E=this.el||(this.el=[]), old=unit(reject(E[i]||pw,ax),unit(reject(pw,ax))); E[i]=dt>0?unit(reject(add(old,reject(pw,ax),7*this.slow*dt),ax),old):old; const [e,hnd]=ik(so,this.hands[i].x,1.9*s*sh.ar,1.85*s*sh.ar,E[i]), d=unit(hnd.clone().sub(e));
+      B['ua'+i].place(so,e,cf,dt,true); B['fa'+i].place(e,hnd,cf,dt,true); B['ha'+i].place(hnd,add(hnd,d,.55*s),cf,dt,true);
+      const h=add(add(P,r,.55*g*s),u,-.2*s), [kn,an]=ik(h,this.feet[i].p,2.45*s*sh.lg,2.35*s*sh.lg,add(f,r,g*.18));
       B['th'+i].place(h,kn,f,dt,true); B['sh'+i].place(kn,an,f,dt,true); const a=k*Math.PI*.8, fd=unit(f.clone().multiplyScalar(Math.cos(a)).addScaledVector(UP,-.12-Math.sin(a)*.2)); B['ft'+i].place(add(an,UP,-.02*s),add(an,fd,.95*s),UP,dt); }
-    this.list=this._lost?.size?Object.values(B).filter(b=>!b.gone):Object.values(B); if(this.meshes) for(const n in B) B[n].apply(this.meshes[n]); if(this.weak) this.weak.forEach(w=>w.pos.copy(w.b.world(w.l))); }
+    this.list=this._lost?.size?Object.values(B).filter(b=>!b.gone):Object.values(B); if(this.meshes) for(const n in B){ B[n].apply(this.meshes[n]); if(this.k!==1) this.meshes[n].matrix.scale(kV.setScalar(this.k)); } if(this.weak) this.weak.forEach(w=>w.pos.copy(w.b.world(w.l))); }
   /* แขนขาที่มาบังกล้องจะจางลง แทนที่กล้องจะพุ่งเข้าไปชิดหลังตัวละคร */
   seeThrough(a,b,dt){ const p=V(), L=a.distanceTo(b); for(const k in this.B){ const o=this.meshes[k], sf=this.B[k]; let hit=false; const own=P.mode==='body'&&P.surf===sf; if(own) hit=sf.dist(b)<.1; else for(let l=L;l>.7&&!hit;l-=.45) hit=sf.dist(p.copy(a).lerp(b,l/L))<(l>L-.5?.35:.05); o.fadeT=hit?.18:Math.max(0,(o.fadeT||0)-dt); this.setFade(o,o.fadeT>0); } }
   setFade(o,on){ if(!!o.faded===on) return; o.faded=on; o.traverse(m=>{ if(!m.material||this.weak.some(w=>w.o===m)) return; if(on){ m.solid=m.material; m.material=this.ghost; } else m.material=m.solid; }); }
@@ -179,12 +190,12 @@ class Giant {
   /* ล้ม: ทรุดเข่า แล้วคว่ำแบบมีแรงโน้มถ่วง เด้งหนึ่งที แขนปล่อยไหลตามตัว */
   die(dt){ const s=this.s,f=this.f,r=this.side,END=1.77; this.dt=(this.dt||0)+dt; const t=this.dt, C=this.B.torso.b, dust=(p,n,k)=>FX.burst(p,n,L_().ground,k*s,.3*s,.55,1.8);
     // เข่ากระแทกพื้นก่อน
-    if(!this.knee&&this.hip.x<=2.6*s){ this.knee=true; this.hip.x=2.5*s; this.hip.v=Math.abs(this.hip.v)*.2; cam3.shake(.8); SND.thud(1.3); const k=flat(add(this.pos,f,.6*s)); dust(k,26,2); FX.ring(k,.6*s,3*s,.9,0xfff0d0); } if(this.knee&&this.hip.x<2.42*s){ this.hip.x=2.42*s; this.hip.v=Math.max(0,this.hip.v); }
+    const lg=this.sh.lg; if(!this.knee&&this.hip.x<=2.6*s*lg){ this.knee=true; this.hip.x=2.5*s*lg; this.hip.v=Math.abs(this.hip.v)*.2; cam3.shake(.8); SND.thud(1.3); const k=flat(add(this.pos,f,.6*s)); dust(k,26,2); FX.ring(k,.6*s,3*s,.9,0xfff0d0); } if(this.knee&&this.hip.x<2.42*s*lg){ this.hip.x=2.42*s*lg; this.hip.v=Math.max(0,this.hip.v); }
     if(this.knee&&t>1.15){ this.topV+=(.26+1.9*Math.sin(this.top))*dt*1.5/Math.sqrt(s/1.5); this.top+=this.topV*dt;
       if(this.top>=END){ this.top=END; if(!this.fell){ this.fell=true; cam3.shake(1.5); SND.thud(1.6); SND.noise(300,40,1.6,.6); for(const k of [0,.35,.7,1]){ const q=flat(this.B.torso.a.clone().lerp(this.B.head.b,k)); FX.ring(q,s,s*4.5,1.2,0xfff0d0); dust(q,30,3.2); } } else if(this.topV>.12){ cam3.shake(.5); SND.thud(.7); dust(flat(C),16,1.8); } this.topV=this.topV>.12?-this.topV*.24:0; } }
     const a=this.top, down=sm(.7,1.5,a); // ตัวราบไปกับพื้น แขนเหวี่ยงออกแล้วแผ่ หัวตะแคงหากล้อง
     for(const i of [0,1]){ const g=i?1:-1; if(a<.12){ this.handT[i]=add(add(C,r,g*2*s),UP,-3*s); this.handW[i]=3.5; } else { const near=g===(this.camSide||1); this.handT[i]=add(add(C,f,lerp(.6,near?-1.5:2.6,down)*s),r,g*lerp(2.6,near?4.5:3.7,down)*s).setY(lerp(C.y-1.5*s,.42*s,sm(.5,1.2,a))); this.handW[i]=6; } }
-    this.springs(dt,-.12,this.fell?0:.05*Math.sin(t*3),0,1,2.55*s); this.walk(dt,1);
+    this.springs(dt,-.12,this.fell?0:.05*Math.sin(t*3),0,1,2.55*s*lg); this.walk(dt,1);
     if(a>0){ this.lean??=this.pitch.x; this.pitch.x=lerp(this.lean,.85*a,sm(0,.4,a))-a*1.32; this.pitch.v=0; this.feet.forEach((ft,i)=>{ ft.p.copy(add(add(this.pos,f,lerp(-1.45,-1.72,down)*s),r,(i?1:-1)*.75*s)).setY(lerp(.36,.5,down)*s); }); const h=this.hands; for(const i of [0,1]) h[i].x.y=Math.max(h[i].x.y,.42*s); }
     const cs=this.camSide||1; this.finishPose(dt,a>.5?add(add(this.B.head.a,r,cs*4*s*down),f,4*s*(1-down*.8)):null); }
 }
