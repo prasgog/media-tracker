@@ -62,7 +62,7 @@ const UI=(()=>{
     css($('folk'),'display',v.pplAll?'':'none'); txt($('folk').lastChild,v.ppl);
     const k=kit(); [...$('kit').children].forEach((e,i)=>{ const n=k[KIT[i]]; css(e,'display',n===undefined?'none':''); txt(e.lastChild,n||0); cls(e,n>0?'':'off'); }); }
   /* ลูกศรชี้ของสำคัญที่อยู่นอกจอ */
-  const arrows=[], cv=V(), CALM=/^(idle|hop|fake|pound|hold|walk|run|turn|kneel|dead|sleep|heal|wake|recover|rest|stuck|tired|dizzy|wallow|fetch|flee|toCave|stun|pinned|pin)$/;
+  const arrows=[], cv=V(), CALM=/^(idle|hop|fake|pound|hold|walk|run|turn|kneel|dead|sleep|heal|wake|recover|rest|stuck|tired|dizzy|wallow|fetch|flee|toCave|stun|pinned|pin|ropepin|roperise|search)$/;
   function off(p){ cv.copy(p).applyMatrix4(cam.matrixWorldInverse); const t=Math.tan(cam.fov*Math.PI/360), z=-cv.z, x=cv.x/(t*cam.aspect), y=cv.y/t; return z>.1&&Math.abs(x)<z*.96&&Math.abs(y)<z*.94?null:[x*view.w,y*view.h]; }
   function point(list){ const W=view.w,H=view.h, l=46+sx, r=W-46-sx, t=H*.36, b=H-92, cx=W/2, cy=(t+b)/2, used=[];
     while(arrows.length<list.length){ const e=document.createElement('div'); e.innerHTML='<b></b><span></span>'; $('edge').append(e); arrows.push(e); }
