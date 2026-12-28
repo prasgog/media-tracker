@@ -38,7 +38,7 @@ $('nick').onchange=e=>{nick=e.target.value.trim().slice(0,12)||nick;e.target.val
 function join(id,r){role=r;me=r;online=true;room?.close();const rm=room=new Room(id,r,{onOpen(){if(mode==='menu')kitStage()},onMsg:m=>rm===room&&msg(m),onBin:b=>rm===room&&bin(b),onBye(){if(rm===room)bye()}})}
 const tx=o=>online&&room?.send(o);
 function bye(){if(!online)return;online=false;room?.close();room=null;toast('เพื่อนออก');if(mode==='kit')return home();if(mode==='play'){if(role===1){const s=V||snaps.at(-1);const g=new Sim(lvs,[false,true]);if(s){g.score=[...s.score];g.clock=s.clock;s.p.forEach((q,i)=>Object.assign(g.p[i],{x:q.x,z:q.z,yaw:q.yaw,tube:q.tube,pips:q.pips}));Object.assign(g.b,{x:s.b.x,z:s.b.z});if(s.own>=0)g.own(g.p[s.own]);else g.free(0,0,0)}G=g;role=0;if(cutOn){const o=after;after=()=>{o?.();G.kick(0)}}}else G.human[1]=false}}
-function home(){online=false;room?.close();room=null;G=null;V=null;snaps=[];queue=[];after=null;cutOn=0;if(cuts.active)cuts.skip();mode='menu';lobby.free?.();show('menu');$('kit').classList.remove('zoom');title(null);crowd(.12);hy=.15}
+function home(){online=false;room?.close();room=null;G=null;V=null;snaps=[];queue=[];after=null;cutOn=0;if(cuts.active)cuts.skip();rigs.forEach(r=>{r.hh=false;r.headHide(false);r.body.visible=true});mode='menu';lobby.free?.();show('menu');$('kit').classList.remove('zoom');title(null);crowd(.12);hy=.15}
 // ---------- เลือกชุด + พิพิธภัณฑ์ ----------
 const K={ok:[0,0],t:0,ph:0,z:-1,rot:0,play:[0,0],demo:null,dr:null};
 const wax=new T.Group();wax.visible=false;scene.add(wax);{const f=new T.Mesh(new T.PlaneGeometry(70,50),new T.MeshBasicMaterial({color:0x0b1230}));f.rotation.x=-PI/2;f.position.y=.045;wax.add(f);for(let i=0;i<2;i++){const h=new T.Mesh(new T.PlaneGeometry(50,35),new T.MeshBasicMaterial({color:0xffffff}));h.rotation.x=-PI/2;h.position.set(0,.05,(i?1:-1)*17.5);wax.add(h);K['f'+i]=h}
@@ -63,7 +63,7 @@ function begin(){wax.visible=false;$('kit').classList.remove('zoom');$('card').c
  C.rel=C.uo=C.pit=0;C.k='3';if(role===0){G=new Sim(lvs,[true,online]);const kk=Math.random()<.5?0:1;G.kick(kk);G.on=false;V=G;cut([['intro',{kick:kk}]],()=>{G.on=true;sfx('whistle');quad()})}else{G=null}}
 let qShown=LS.get('q',0);function quad(){if(qShown>=2)return;LS.set('q',++qShown);$('q').classList.add('on');setTimeout(()=>$('q').classList.remove('on'),6000)}
 function cut(l,done){queue=l.slice();after=done;if(role===0)tx({k:'cut',l});nextCut()}
-let cutOn=0;function nextCut(){const q=queue.shift();if(!q){cutOn=0;const f=after;after=null;camSnap();f?.();return}cutOn=1;show();$('skip').style.display=!online&&(q[0]==='intro'||q[0]==='end')?'block':'none';rigs.forEach(r=>r.headHide(false));shM.visible=ring.visible=tgt.visible=arrow.visible=false;hy=q[0]==='goal'||q[0]==='end'?1:.35;if(q[0]==='goal'){sfx('net');const s=V?.b.z>0?1:-1;gS=[s,0]}cuts.play(...q)}
+let cutOn=0;function nextCut(){const q=queue.shift();if(!q){cutOn=0;const f=after;after=null;camSnap();f?.();return}cutOn=1;show();$('skip').style.display=!online&&(q[0]==='intro'||q[0]==='end')?'block':'none';rigs.forEach(r=>{r.hh=false;r.headHide(false);r.body.visible=true});shM.visible=ring.visible=tgt.visible=arrow.visible=false;hy=q[0]==='goal'||q[0]==='end'?1:.35;if(q[0]==='goal'){sfx('net');const s=V?.b.z>0?1:-1;gS=[s,0]}cuts.play(...q)}
 $('skip').onclick=()=>{cuts.skip()};
 let gS=null;const camSnap=()=>{C.first=1;$('skip').style.display='none';title(null);shM.visible=true;hy=.2};
 function events(){for(const e of G.ev){fxEv(e);if(e.k!=='goal'&&e.k!=='ult'&&e.k!=='end')tx({k:'e',e});
@@ -90,7 +90,7 @@ function interp(){const t=performance.now()-90;while(snaps.length>2&&snaps[1].at
 const povs=['ออโต้','1','3','บน'];const I=initInput({root,canvas:$('ov'),enabled:()=>mode==='play'&&!cutOn,onPov(){C.mode=(C.mode+1)%4;C.dw=0;sfx('ui');$('pov').textContent=povs[C.mode]},onGest(e){const y=C.yaw-(e.ang||0);e.dx=Math.sin(y);e.dz=Math.cos(y);if(role===0)G?.gest(0,e);else tx({k:'g',e})}});$('pov').textContent=povs[0];
 function ctlMove(){const s=Math.sin(C.yaw),c=Math.cos(C.yaw),{x,y}=I.move;let mx=s*y-c*x,mz=c*y+s*x;const l=Math.hypot(mx,mz);if(l<.15)mx=mz=0;return{x:mx,z:mz}}
 function ownOf(v){return v===G?G.b.own:v.own}
-const MD={1:{b:-.24,u:1.6,lf:4,lu:.35,f:80,fo:0},3:{b:6.2,u:2.9,lf:4,lu:1,f:62,fo:.12},t:{b:13,u:19,lf:4,lu:0,f:50,fo:.5}};
+const MD={1:{b:-.24,u:1.6,lf:4,lu:-.4,f:80,fo:0},3:{b:6.2,u:2.9,lf:4,lu:1,f:62,fo:.12},t:{b:13,u:19,lf:4,lu:0,f:50,fo:.5}};
 function gameCam(dt){const v=V,p=v.p[v.ctl[me]],b=v.b,A=me?PI:0,s=me?-1:1;const mine=ownOf(v)===p.i||ownOf(v)===v.ctl[me];
  // มุมหมุนเองตามทางที่วิ่ง
  C.ut+=dt;if(I.cam.x||I.cam.y){C.uo=wrap(C.uo-I.cam.x);C.pit=cl(C.pit+I.cam.y,-.35,.6);I.cam.x=I.cam.y=0;C.ut=0}else if(C.ut>2.5&&p.v>2){C.uo*=Math.exp(-dt*1.2);C.pit*=Math.exp(-dt*1.2)}
@@ -107,7 +107,7 @@ function draw(dt){const v=V,own=ownOf(v);for(let i=0;i<22;i++){const p=v.p[i],r=
  if(d/dt>15&&d<4){const u=v===G?b.ult:v.ult;fx.trail(b.x,b.y,b.z,u?R[(u-1)%11].ult.a:0xffffff,u?.55:.22)}
  const c=v.ctl[me],p=v.p[c],ch=R[c%11];ring.visible=arrow.visible=C.q.b>1;ring.position.set(p.x,.04,p.z);ring.material.color.set(ch.ult.a);arrow.position.set(p.x,2.35+Math.sin(now*5)*.08,p.z);const to=v===G&&b.own<0&&b.to>=0&&G.p[b.to].t===me&&b.y>1;tgt.visible=!!to;if(to)tgt.position.set(b.tx,.035,b.tz);
  if(p.tube>=100&&Math.random()<dt*14)fx.trail(p.x+(Math.random()-.5)*.8,.2+Math.random()*1.4,p.z+(Math.random()-.5)*.8,ch.ult.a,.3);if(I.holding>0&&Math.random()<dt*40)fx.burst(p.x,.2,p.z,ch.ult.a,2,2);
- rigs.forEach((r,i)=>{const h=i===c&&C.q.b<1.1;if(r.hh!==h){r.hh=h;r.headHide(h)}})}
+ rigs.forEach((r,i)=>{const h=i===c&&C.q.b<1.1;if(r.hh!==h){r.hh=h;r.headHide(h);r.body.visible=!h}})}
 let hs='';function hud(){const v=V,c=v.ctl[me],p=v.p[c],ch=R[c%11];$('ck').textContent=Math.min(90,Math.floor(v.clock/MATCH*90))+"'";const h=[c,p.tube|0,(p.pips*10)|0].join();if(h!==hs){hs=h;$('nm').textContent=`${ch.n} ${ch.name}`;const t=$('tube');t.style.setProperty('--c','#'+ch.ult.b.toString(16).padStart(6,'0'));t.firstChild.style.width=p.tube+'%';t.classList.toggle('full',p.tube>=99.9);[...$('pip').children].forEach((e,i)=>e.style.setProperty('--f',cl(p.pips-i,0,1)*100+'%'))}score()}
 // ---------- วนรอบ ----------
 let lt=performance.now(),ns=0,ft=16,fc=0;
