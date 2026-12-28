@@ -451,7 +451,7 @@ const Cut=(()=>{ const h={x:0,y:0,z:1,w:1}, e={x:0,y:0,z:0,w:0}, p={x:0,y:0,z:0,
     horse(){ if(!P||!Horse.ink) return; const cut=state==='cut'||state==='wait'; if(cut) this.hh=true; else if(Horse.mounted||state!=='play') this.hh=false; else { const a=cam.position.distanceTo(P.pos), b=cam.position.distanceTo(Horse.pos); this.hh=b<a*(this.hh?.75:.6)&&b<14; } for(const o of Horse.ink) o.visible=!this.hh; },
     /* w,h = ขนาดภาพจริงเป็นพิกเซล */
     update(dt=0,w,h2){ if(!w){ ren.getDrawingBufferSize(sz); w=sz.x; h2=sz.y; } const live=state==='play'&&P.g.visible&&!P.ult; on=live?1:0; this.horse(); if(n--<=0&&P){ skip(P.g); n=90; } // อาวุธที่เพิ่งหยิบก็ไม่โปร่ง
-      R+=((this.cover?3:1.55)*(P.mode==='body'?1.15:1)-R)*damp(this.cover?7:3,dt); e.y=on; if(!on){ e.x=0; return; } cam.updateMatrixWorld(); const m=cam.matrixWorld.elements; r.set(m[0],m[1],m[2]); u.set(m[4],m[5],m[6]); f.set(-m[8],-m[9],-m[10]);
+      R+=((this.cover?3:1.55)*(P.mode==='body'?1.15:1)-R)*damp(this.cover?7:3,dt); this.cover=0; /* block() ตั้งใหม่ทุกภาพ */ e.y=on; if(!on){ e.x=0; return; } cam.updateMatrixWorld(); const m=cam.matrixWorld.elements; r.set(m[0],m[1],m[2]); u.set(m[4],m[5],m[6]); f.set(-m[8],-m[9],-m[10]);
       c.copy(P.pos).addScaledVector(P.up,.95); q.subVectors(c,cam.position); const d=Math.max(.5,q.dot(f)), t=Math.tan(cam.fov*Math.PI/360), k=h2/2/t; h.x=w/2+q.dot(r)/d*k; h.y=h2/2+q.dot(u)/d*k; h.z=d/(k*R); h.w=d/(k*(R+.35)); e.x=d-(P.mode==='horse'?.4:.15); e.z=Math.min(1.5,d*.3);
       // พื้นที่เรายืนอยู่ห้ามทะลุ ยกเว้นกล้องอยู่อีกฝั่งของพื้นนั้น
       const g=c.copy(cam.position).sub(P.pos).dot(P.up); if(g>.4){ p.x=r.dot(P.up)/k; p.y=u.dot(P.up)/k; p.z=f.dot(P.up)+(h.x-w/2)*p.x+(h.y-h2/2)*p.y; p.w=g-.02; } else { p.x=p.y=p.z=0; p.w=9; } } }; })();
