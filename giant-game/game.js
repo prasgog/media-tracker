@@ -114,8 +114,8 @@ class Surf { constructor(ra,rb,giant){ Object.assign(this,{ra,rb,giant,a:V(),b:V
   point(t,toward){ const c=this.a.clone().lerp(this.b,t); return add(c,unit(reject(toward.clone().sub(c),this.y),this.z),lerp(this.ra,this.rb,t)); }
   apply(o){ o.matrix.makeBasis(this.x,this.y,this.z).setPosition(this.a); o.matrixWorldNeedsUpdate=true; } }
 const capsuleGeo=(ra,rb,len,seg=12)=>{ const p=[]; for(let i=0;i<=4;i++){ const a=i/4*Math.PI/2; p.push(new T.Vector2(Math.sin(a)*ra+.001,-Math.cos(a)*ra)); } for(let i=0;i<=4;i++){ const a=i/4*Math.PI/2; p.push(new T.Vector2(Math.cos(a)*rb+.001,len+Math.sin(a)*rb)); } return new T.LatheGeometry(p,seg); };
-const pillars=[]; { const m=mat(0xe2cdb4); for(let i=0;i<15;i++){ const a=i/15*6.283+rnd(-.12,.12), d=i%2?rnd(50,62):rnd(74,98), h=rnd(20,58), r=rnd(1.7,3), s=new Surf(r*1.2,r,false);
-    s.place(V(Math.cos(a)*d,-1,Math.sin(a)*d),V(Math.cos(a)*d+rnd(-3,3),h,Math.sin(a)*d+rnd(-3,3)),V(0,0,1)); const o=mesh(capsuleGeo(r*1.2,r,s.len,7),m); o.matrixAutoUpdate=false; s.apply(o); pillars.push(s); } }
+/* เสา: ตำแหน่งวางรอบลาน เว้นหมู่บ้าน (-z) กับปากถ้ำ (+z) ไว้ รูปร่างกับความสูงอยู่ใน world.js */
+const pillars=[]; for(let i=0;i<15;i++){ const a=-Math.PI/2+.62+i/14*(Math.PI*2-1.24)+rnd(-.05,.05), d=i%2?rnd(50,60):rnd(74,92), s=new Surf(3,2.5,false); s.bx=Math.cos(a)*d; s.bz=Math.sin(a)*d; if(Math.abs(s.bx)<34&&s.bz>40) s.bx=34*Math.sign(s.bx||1); s.place(V(s.bx,-1,s.bz),V(s.bx,30,s.bz),V(0,0,1)); pillars.push(s); }
 let surfs=[];
 function nearest(p,only){ let best=null,bd=1e9; for(const s of surfs){ if(only&&!only(s)) continue; const d=s.dist(p); if(d<bd){bd=d;best=s;} } return {s:best,d:bd}; }
 const nDs=[], nT=V(); // ที่พักค่าชั่วคราว เรียกทุกก้าวจะได้ไม่สร้างขยะ
@@ -279,7 +279,7 @@ class Player {
   release(){ this.swHold=null; if(this.line) this.line.held=false; }
   /* ── ฟัน: ยิ่งชาร์จ ยิ่งเร็ว ยิ่งสแตกเยอะ ยิ่งแรง ── */
   strike(c){ this.charging=false; if(this.hurtT>.3||this.lunge) return; const L=L_(), full=c>=.98, reach=4+13*c+level*3.5*(c>.3?1:.3); let best=null,bs=1e9; const look=this.camDir().look;
-    for(const w of G.weak){ if(w.broken) continue; const d=w.pos.distanceTo(this.pos)-.3*G.s; if(d>reach) continue; const a=unit(w.pos.clone().sub(this.pos)).dot(look), sc=d*(1.5-.5*a)*(w.kind==='nape'?(G.act.k==='kneel'?.4:.85):1); if(sc<bs){bs=sc;best=w;} }
+    for(const w of [...G.weak,...World.targets()]){ if(w.broken) continue; const d=w.pos.distanceTo(this.pos)-.3*G.s; if(d>reach) continue; const a=unit(w.pos.clone().sub(this.pos)).dot(look), sc=d*(1.5-.5*a)*(w.kind==='nape'?(G.act.k==='kneel'?.4:.85):1); if(sc<bs){bs=sc;best=w;} }
     this.att=1; this.attK=1.0+.25*this.stacks+(c>.3?-.2:.8); this.combo^=1; SND.whoosh(.7+c); const power={c,full,spd:Math.max(this.speed,this.vel.length()*(this.mode==='air'?1:0)),st:this.stacks};
     if(best&&(c>.25||best.pos.distanceTo(this.pos)>2.6+.3*G.s)&&!(c<=.25&&best.pos.distanceTo(this.pos)>5+.3*G.s)){ this.cut(); if(this.mode==='body') this.leave(2); this.lunge={w:best,t:0,power,v:Math.max(26+c*16,power.spd*1.25)}; this.inv=Math.max(this.inv,.4); this.mode='air'; }
     else if(best&&best.pos.distanceTo(this.pos)<=2.6+.3*G.s) this.connect(best,power);
@@ -287,7 +287,7 @@ class Player {
   calc(q){ return 11*L_().dmg*(1+1.6*q.c)*(1+q.spd/26)*(1+.16*q.st)*(q.full?1+.22*q.st:1); }
   spend(q){ if(q.full){ this.flow=0; let n=0; for(const t of traps) if(t.bone&&!t.used){ t.used=true; n++; FX.burst(t.p,16,0xff8a3a,10,.35); G.damage(G.maxHp*.012+14*L_().dmg*(1+.16*q.st),t.p); FX.ring(t.p,.3,3,.3,0xffb060); } if(n){ cam3.shake(.5+n*.1); SND.thud(1.4); G.stun(1); } } else this.gain(4); }
   impact(at,d,c){ this.stats.hits++; slow(.05,.05+.07*c); cam3.shake(.15+.4*c); SND.hit(.6+.5*c); FX.burst(at,8+20*c|0,0xfff0c0,6+8*c,.14+.12*c); }
-  connect(w,q){ let d=this.calc(q)*(w.kind==='nape'?(G.act.k==='kneel'?2.4:TUNE.napeGuard):1); const last=G.final&&w.kind==='nape'; this.spend(q); G.hitWeak(w,d); this.impact(w.pos,d,Math.max(.3,q.c)); if(w.kind==='nape'&&G.act.k!=='kneel') tell('มันเกร็งคออยู่ ทำให้คุกเข่าก่อนจะแรงกว่า',2); done('hit'); if(last) win(); }
+  connect(w,q){ let d=this.calc(q)*(w.kind==='nape'?(G.act.k==='kneel'?2.4:TUNE.napeGuard):1); const last=G.final&&w.kind==='nape'; this.spend(q); w.hit?w.hit(d):G.hitWeak(w,d); this.impact(w.pos,d,Math.max(.3,q.c)); if(w.kind==='nape'&&G.act.k!=='kneel') tell('มันเกร็งคออยู่ ทำให้คุกเข่าก่อนจะแรงกว่า',2); done('hit'); if(last) win(); }
   /* ── ฟิสิกส์ ── */
   update(dt){ const L=L_(), st=input.stick, mag=Math.min(1,Math.hypot(st.x,st.y)), {f,r,look}=this.camDir(); this.stats.t+=dt;
     for(const k of ['noAtt','inv','roll','hurtT']) this[k]=Math.max(0,this[k]-dt); this.sinceHurt+=dt; if(this.sinceHurt>4) this.hp=Math.min(100,this.hp+14*dt); this.trapCd+=dt; if(this.trapN<L.traps&&this.trapCd>2.2){ this.trapN++; this.trapCd=0; } if(this.att>0) this.att=Math.max(0,this.att-dt*2.6*this.attK);
@@ -307,7 +307,7 @@ class Player {
   /* กันตัวจมในเนื้อ: ดันออกมาที่ผิว แล้วให้ไถลไปตามผิวแทน */
   pushOut(gap){ for(let i=0;i<2;i++){ const c=add(this.pos,UP,.6), q=nearest(c); if(q.d>=gap) return i?this.hitN:null; const n=this.hitN=V(); q.s.dist(c,n); this.pos.addScaledVector(n,gap-q.d); if(this.pos.y<0) this.pos.y=0; const v=this.vel.dot(n)-q.s.vel.dot(n); if(v<0) this.vel.addScaledVector(n,-v); } return this.hitN; }
   attach(s,at){ const from=this.pos.clone(), n=normalAt(at), v=this.vel.clone().addScaledVector(s.vel,-.5), sp=v.length(); this.cut(); this.mode='body'; this.surf=s; this.lift=from.sub(at).clampLength(0,2); this.pos.copy(at).add(this.lift); this.l=s.local(this.pos); this.tv=reject(v,n); if(sp>6&&this.tv.length()>1) this.tv.setLength(Math.max(this.tv.length(),Math.min(sp*.75,this.max()*1.8))); if(at.y<2&&n.y<.3&&this.tv.y<.5) this.tv=unit(reject(UP,n)).multiplyScalar(Math.max(2,this.tv.length())); /* ชนเท้าจากพื้น ไต่ขึ้น ไม่มุดลง */ this.up.lerp(n,.5).normalize(); this.dashes=3; FX.burst(at,5,0xffffff,3,.1); SND.noise(900,200,.1,.15); }
-  doBody(dt,st,mag,f,r){ let p=this.surf.world(this.l).sub(this.lift), n=normalAt(p); const fw=f.clone().multiplyScalar(st.y*Math.max(0,.25+.75*Math.abs(n.y))).addScaledVector(UP,st.y*(1-Math.abs(n.y))*1.2), want=reject(fw.addScaledVector(r,st.x),n); if(mag>.1&&want.lengthSq()>1e-4) want.setLength(Math.min(1,mag)); else want.set(0,0,0);
+  doBody(dt,st,mag,f,r){ if(this.onTop()) return this.doTop(dt,st,mag,f,r); let p=this.surf.world(this.l).sub(this.lift), n=normalAt(p); const fw=f.clone().multiplyScalar(st.y*Math.max(0,.25+.75*Math.abs(n.y))).addScaledVector(UP,st.y*(1-Math.abs(n.y))*1.2), want=reject(fw.addScaledVector(r,st.x),n); if(mag>.1&&want.lengthSq()>1e-4) want.setLength(Math.min(1,mag)); else want.set(0,0,0);
     const m=this.max()*Math.max(.4,mag); if(this.roll<=.1) this.steer(this.tv,want,m,34,dt); if(level&&mag>.2) this.tv.addScaledVector(reject(V(0,-9,0),n),dt*(this.tv.y<0?1:.15)); // วิ่งลงได้ความเร็วเพิ่ม
     p.addScaledVector(this.tv,dt); let q=nearest(p); if(q.s!==this.surf&&this.surf.dist(p)-q.d<.05) q={s:this.surf,d:this.surf.dist(p)}; const nn=V(); q.s.dist(p,nn); p.addScaledVector(nn,-q.d); const sp=this.tv.length(); n=normalAt(p); this.tv=reject(this.tv,n); if(this.tv.length()>.1) this.tv.setLength(sp);
     this.lift.multiplyScalar(1-damp(16,dt)); this.surf=q.s; this.pos.copy(p).add(this.lift); this.pos.y=Math.max(0,this.pos.y); this.l=q.s.local(this.pos); this.up.lerp(n,damp(16,dt)).normalize(); if(sp>.6) this.turn(unit(this.tv),dt,12); this.vel.copy(this.tv);
