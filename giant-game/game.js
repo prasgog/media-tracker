@@ -7,15 +7,15 @@ const T = THREE;
 
 /* ───────── 1 ค่าปรับสมดุล (แก้ตรงนี้ที่เดียว) ───────── */
 const LEVELS = [
-  { name:'ยักษ์ตอไม้', H:13, hp:3600,  skin:0x6b4a3a, plate:0x4d6b3a, sky:[0xf6b48a,0xd96a5a], ground:0xa8694c, tempo:.85,
+  { name:'ยักษ์ตอไม้', H:13, hp:2100,  skin:0x6b4a3a, plate:0x4d6b3a, sky:[0xf6b48a,0xd96a5a], ground:0xa8694c, tempo:.85,
     power:'ขวานเล่มเดียว', how:'วิ่งเก็บหลอด แล้วฟันข้อเท้าให้มันล้ม', run:9,  body:3.4, dmg:1,   traps:3 },
-  { name:'ยักษ์หิน', H:19, hp:7600,  skin:0x6d6570, plate:0x9a8f86, sky:[0xf3cf8e,0xc97b4a], ground:0x9c7a4d, tempo:.95,
+  { name:'ยักษ์หิน', H:19, hp:3700,  skin:0x6d6570, plate:0x9a8f86, sky:[0xf3cf8e,0xc97b4a], ground:0x9c7a4d, tempo:.95,
     power:'รองเท้าปีน', how:'วิ่งไต่ตัวมันได้เต็มสปีด ตอกหมุดครบ 3 ดอก มันขยับไม่ได้', run:11.5, body:11, dmg:1.35, traps:4 },
-  { name:'ยักษ์เขายาว', H:27, hp:10000, skin:0x7a3b3b, plate:0xe8d8b8, sky:[0xf29a9a,0x8f3f63], ground:0x8a4f55, tempo:1,
+  { name:'ยักษ์เขายาว', H:27, hp:4600, skin:0x7a3b3b, plate:0xe8d8b8, sky:[0xf29a9a,0x8f3f63], ground:0x8a4f55, tempo:1,
     power:'ใยโหน', how:'ปัดขึ้นค้างเพื่อโหน ปล่อยนิ้วเพื่อเหวี่ยงตัวออกไป', run:13, body:13, dmg:1.8, traps:5 },
-  { name:'ยักษ์เหล็ก', H:37, hp:8000, skin:0x46505c, plate:0xb4442c, sky:[0xf7c9a0,0xb5524a], ground:0x7d5a50, tempo:1.1,
+  { name:'ยักษ์เหล็ก', H:37, hp:9500, skin:0x46505c, plate:0xb4442c, sky:[0xf7c9a0,0xb5524a], ground:0x7d5a50, tempo:1.1,
     power:'สลิงคู่', how:'ปัดไปทางไหน พุ่งไปทางนั้น ค้างนิ้วไว้เพื่อให้สลิงดึงต่อ', run:15, body:16, dmg:2.5, traps:6 },
-  { name:'ราชายักษ์', H:52, hp:11500, skin:0x3a2436, plate:0xf0c040, sky:[0xff8f6b,0x5a1f4a], ground:0x6e3a4a, tempo:1.2,
+  { name:'ราชายักษ์', H:52, hp:14000, skin:0x3a2436, plate:0xf0c040, sky:[0xff8f6b,0x5a1f4a], ground:0x6e3a4a, tempo:1.2,
     power:'พลังเทพ', how:'กดค้างกลางอากาศ เวลาจะช้าลง ปล่อยแล้วฟันทะลุ', run:19, body:23, dmg:3.8, traps:8 },
 ];
 const TUNE = {
@@ -144,7 +144,7 @@ class Giant {
     if(L.H<16) for(let i=0;i<5;i++) deco('head',this.plate,rnd(-.4,.4),1.15,rnd(-.3,.3),.4,.7,.4,rnd(-.4,.4),0,rnd(-.4,.4),cone);
     for(const i of [0,1]){ deco('ua'+i,this.plate,0,.1,0,1.2,.7,1.2); deco('sh'+i,this.plate,0,.7,.35,.6,1.1,.3); deco('fa'+i,this.plate,0,1,0,.95,.35,.95); }
     deco('torso',this.plate,0,1.5,1,1.5,.9,.35); deco('pelvis',dark,0,.55,.0,.9,1.5,1.75,0,0,0);
-    this.weak=[['ankle0','sh0',2.1,.12],['ankle1','sh1',2.1,.12],['elbow0','fa0',.05,.08],['elbow1','fa1',.05,.08],['nape','neck',.3,0]].map(([id,bone,t,w])=>{ const b=B[bone], big=id==='nape';
+    this.weak=[['ankle0','sh0',2.1,.08],['ankle1','sh1',2.1,.08],['elbow0','fa0',.05,.065],['elbow1','fa1',.05,.065],['nape','neck',.3,0]].map(([id,bone,t,w])=>{ const b=B[bone], big=id==='nape';
       const o=mesh(new T.IcosahedronGeometry(big?.34*s:.25*s,0),glow(0xffe14d),this.meshes[bone],false); const l=V(0,t*s,-(lerp(b.ra,b.rb,clamp(t*s/b.len,0,1))+.02*s)); o.position.copy(l);
       const mk=new T.Sprite(new T.SpriteMaterial({map:markTex,color:0xffe14d,depthTest:false,transparent:true,opacity:.6,fog:false})); scene.add(mk);
       return {id,b,l,o,mk,hp:w*L.hp,max:w*L.hp,broken:false,pos:V(),kind:id.replace(/\d/,'')}; });
@@ -165,7 +165,7 @@ class Giant {
       B['ua'+i].place(sh,e,cf,dt,true); B['fa'+i].place(e,hnd,cf,dt,true); B['ha'+i].place(hnd,add(hnd,d,.55*s),cf,dt,true);
       const h=add(add(P,r,.55*g*s),u,-.2*s), [kn,an]=ik(h,this.feet[i].p,2.45*s,2.35*s,add(f,r,g*.18));
       B['th'+i].place(h,kn,f,dt,true); B['sh'+i].place(kn,an,f,dt,true); const a=k*Math.PI*.8, fd=unit(f.clone().multiplyScalar(Math.cos(a)).addScaledVector(UP,-.12-Math.sin(a)*.2)); B['ft'+i].place(add(an,UP,-.02*s),add(an,fd,.95*s),UP,dt); }
-    this.list=Object.values(B); if(this.meshes) for(const n in B) B[n].apply(this.meshes[n]); if(this.weak) this.weak.forEach(w=>w.pos.copy(w.b.world(w.l))); }
+    this.list=this._lost?.size?Object.values(B).filter(b=>!b.gone):Object.values(B); if(this.meshes) for(const n in B) B[n].apply(this.meshes[n]); if(this.weak) this.weak.forEach(w=>w.pos.copy(w.b.world(w.l))); }
   /* แขนขาที่มาบังกล้องจะจางลง แทนที่กล้องจะพุ่งเข้าไปชิดหลังตัวละคร */
   seeThrough(a,b,dt){ const p=V(), L=a.distanceTo(b); for(const k in this.B){ const o=this.meshes[k], sf=this.B[k]; let hit=false; const own=P.mode==='body'&&P.surf===sf; if(own) hit=sf.dist(b)<.1; else for(let l=L;l>.7&&!hit;l-=.45) hit=sf.dist(p.copy(a).lerp(b,l/L))<(l>L-.5?.35:.05); o.fadeT=hit?.18:Math.max(0,(o.fadeT||0)-dt); this.setFade(o,o.fadeT>0); } }
   setFade(o,on){ if(!!o.faded===on) return; o.faded=on; o.traverse(m=>{ if(!m.material||this.weak.some(w=>w.o===m)) return; if(on){ m.solid=m.material; m.material=this.ghost; } else m.material=m.solid; }); }
@@ -175,11 +175,11 @@ class Giant {
     for(const w of this.weak){ const open=w.kind!=='nape'||this.act.k==='kneel'; w.o.visible=!w.broken; w.o.material.color.set(w.kind==='nape'?(open?0xff3b2a:0xa8763a):0xffe14d); w.o.scale.setScalar(1+.14*Math.sin(time*7)+(this.final&&w.kind==='nape'?.3:0)); w.o.rotation.y=time*2; w.mk.visible=state==='play'&&!w.broken&&(w.kind!=='nape'||P.mode!=='ground'||open); w.mk.material.color.copy(w.o.material.color); w.mk.position.copy(w.pos); const q=cam.position.distanceTo(w.pos); w.mk.scale.setScalar(q*(w.kind==='nape'&&open?.085:.05)*Math.tan(cam.fov*Math.PI/360)*2); w.mk.material.opacity=clamp(1.1-q/90,.25,.75); } }
   damage(d,at,txt){ if(this.dead) return; this.hp=Math.max(1,this.hp-d); this.flash=1; FX.num(at,txt||String(Math.round(d)),clamp(18+d*.05,18,44),txt?'#ffe14d':'#fff'); if(this.hp<=1&&!this.final){ this.final=true; this.fallKneel(); tell('มันหมดแรงแล้ว ฟันจุดแดงหลังคอ',4); } }
   hitWeak(w,d){ this.damage(d,w.pos); if(w.kind==='nape'||w.broken) return; w.hp-=d; if(w.hp<=0){ w.broken=true; FX.burst(w.pos,26,0xffe14d,9,.3); SND.roar(.8); cam3.shake(.4); if(w.kind==='ankle'){ if(this.weak[0].broken&&this.weak[1].broken) this.fallKneel(); else this.stun(1.3); } else { this.stun(1.6); tell('แขนมันอ่อนแรงแล้ว'); } } }
-  armless(i){ return this.weak[2+i].broken; }
+  armless(i){ return this.weak[2+i].broken||Gore.noArm(this,i); }
   /* ล้ม: ทรุดเข่า แล้วคว่ำแบบมีแรงโน้มถ่วง เด้งหนึ่งที แขนปล่อยไหลตามตัว */
   die(dt){ const s=this.s,f=this.f,r=this.side,END=1.77; this.dt=(this.dt||0)+dt; const t=this.dt, C=this.B.torso.b, dust=(p,n,k)=>FX.burst(p,n,L_().ground,k*s,.3*s,.55,1.8);
     // เข่ากระแทกพื้นก่อน
-    if(!this.knee&&this.hip.x<=2.5*s){ this.knee=true; this.hip.x=2.5*s; this.hip.v=Math.abs(this.hip.v)*.2; cam3.shake(.8); SND.thud(1.3); const k=flat(add(this.pos,f,.6*s)); dust(k,26,2); FX.ring(k,.6*s,3*s,.9,0xfff0d0); } if(this.knee&&this.hip.x<2.42*s){ this.hip.x=2.42*s; this.hip.v=Math.max(0,this.hip.v); }
+    if(!this.knee&&this.hip.x<=2.6*s){ this.knee=true; this.hip.x=2.5*s; this.hip.v=Math.abs(this.hip.v)*.2; cam3.shake(.8); SND.thud(1.3); const k=flat(add(this.pos,f,.6*s)); dust(k,26,2); FX.ring(k,.6*s,3*s,.9,0xfff0d0); } if(this.knee&&this.hip.x<2.42*s){ this.hip.x=2.42*s; this.hip.v=Math.max(0,this.hip.v); }
     if(this.knee&&t>1.15){ this.topV+=(.26+1.9*Math.sin(this.top))*dt*1.5/Math.sqrt(s/1.5); this.top+=this.topV*dt;
       if(this.top>=END){ this.top=END; if(!this.fell){ this.fell=true; cam3.shake(1.5); SND.thud(1.6); SND.noise(300,40,1.6,.6); for(const k of [0,.35,.7,1]){ const q=flat(this.B.torso.a.clone().lerp(this.B.head.b,k)); FX.ring(q,s,s*4.5,1.2,0xfff0d0); dust(q,30,3.2); } } else if(this.topV>.12){ cam3.shake(.5); SND.thud(.7); dust(flat(C),16,1.8); } this.topV=this.topV>.12?-this.topV*.24:0; } }
     const a=this.top, down=sm(.7,1.5,a); // ตัวราบไปกับพื้น แขนเหวี่ยงออกแล้วแผ่ หัวตะแคงหากล้อง

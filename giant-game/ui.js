@@ -26,7 +26,7 @@ const UI=(()=>{
   const CTX=[
     ['prone',()=>Pack.beam()&&(P.mode==='ground')&&!P.prone,1],
     ['wake',()=>G.sleeping],
-    ['cave',()=>caveOpen()&&World.total>0&&!G.final&&G.hp<G.maxHp*.62],
+    ['cave',()=>caveOpen()&&World.total>0&&!G.final&&G.cap<G.maxHp*.62],
     ['flask',()=>P.hp<45&&kit().flask>0&&P.mode==='ground'],
     ['protect',()=>raidT>0&&P.mode!=='body'],
     ['hop',()=>rideT>3],
@@ -81,7 +81,7 @@ const UI=(()=>{
     setup(){ todo=PLAN[level].filter(k=>!known.has(k)); helpNow=ctx=dead=raid=null; helpWait=.8; helpT=tellT=raidT=hit=rideT=proneT=0; seen={}; prev={}; php=pg=100; gg=1; marks=[]; last=null; stage.classList.remove('dead'); $('gname').textContent=L_().name; $('flow').innerHTML='<b><i></i></b>'.repeat(TUNE.stacks); if(!$('kit').firstChild) $('kit').innerHTML=KIT.map(k=>`<i>${icon(k)}<u></u></i>`).join(''); sx=parseFloat(getComputedStyle($('safe')).paddingLeft)||0; },
     tick(dt){ if(state==='play') watch(dt); if(state!=='title'){ bars(dt); town(dt); } edge(); help(dt);
       if(state==='lost'&&dead){ dead.t+=dt; if(dead.t>5) UI.retry(); } },
-    lose(why){ if(state!=='play') return; const v=village(); state='lost'; ct=0; slow(.2,1.5); input.clear(); tellT=0; ctx=null; hide(); show('hud',0); dead={t:0,why,town:/หมู่บ้าน/.test(why),go:false}; stage.classList.add('dead'); card(why,saved(v),`ยักษ์เหลือเลือด ${Math.ceil(clamp(G.hp/G.maxHp,0,1)*100)}%  แตะเพื่อสู้ใหม่`); SND.tone(150,38,2.2,.3); },
+    lose(why){ if(state!=='play') return; const v=village(); state='lost'; ct=0; slow(.2,1.5); input.clear(); tellT=0; ctx=null; hide(); show('hud',0); dead={t:0,why,town:/หมู่บ้าน/.test(why),go:false}; stage.classList.add('dead'); card(why,saved(v),`ยักษ์เหลือเลือด ${Math.ceil(clamp(G.cap/G.maxHp,0,1)*100)}%  แตะเพื่อสู้ใหม่`); SND.tone(150,38,2.2,.3); },
     /* กลับไปสู้ใหม่ เรียกซ้ำได้ ไม่ชนกับการกลับหน้าแรก */
     retry(){ const d=dead; if(state!=='lost'||!d||d.go) return; d.go=true; blink(()=>{ if(state==='lost'&&dead===d){ setup(level); play(); } }); },
     touch(){ if(dead&&dead.t>.8) this.retry(); },
