@@ -140,7 +140,7 @@ const Weapons=(()=>{
     if(!got){ const z=meat(c); if(z.s&&z.d<Math.min(r,2.4)){ const nn=V(); z.s.dist(c,nn); if(z.s.own) Pack.set(z.s.own); const at=add(c,nn,-z.d); hit(null,q,at); got={w:null,at}; } }
     if(got&&state==='play'){ if(full){ m.paid=true; P.spend(q); } else P.gain(o.heavy===false?2:4); if(!o.quiet){ thump(got.at,.3+.5*m.c); FX.ring(got.at,.3,1.6+.5*G.s+1.5*m.c,.28,W().col); } } return got; }
   /* ตีหนักโดนแล้ว: กระดอนออก และเปิดจังหวะให้เด้งกลับ */
-  function landed(w,at,n=0,pass){ if(state!=='play'||P.roping||P.mode==='held'||P.ult) return; S.ch={n,t:.6,h:0,a:0,last:w||null}; if(n){ const k=Math.min(n,6), f=440*Math.pow(1.122,k*2); P.gain(1+k*.6); SND.tone(f,f*1.5,.16,.13,'triangle'); FX.num(add(at,UP,1),'เด้ง '+n,20+3*k,'#7ffff0'); FX.burst(at,4+2*k,W().col,7+k,.12+.015*k,.3,.5); if(n>=2) done('bounce'); }
+  function landed(w,at,n=0,pass){ if(state!=='play'||P.roping||P.mode==='held'||P.ult) return; S.ch={n,t:.7,h:0,a:0,last:w||null}; if(n){ const k=Math.min(n,6), f=440*Math.pow(1.122,k*2); P.gain(1+k*.6); SND.tone(f,f*1.5,.16,.13,'triangle'); FX.num(add(at,UP,1),'เด้ง '+n,20+3*k,'#7ffff0'); FX.burst(at,4+2*k,W().col,7+k,.12+.015*k,.3,.5); if(n>=2) done('bounce'); }
     if(pass||P.mode!=='air') return; const o=unit(flat(add(P.pos,G.pos,-1)),unit(P.fwd).negate()); P.noAtt=Math.max(P.noAtt,.6); P.slam=false; P.air=0; P.vel.copy(o).multiplyScalar(11+1.5*G.s).addScaledVector(UP,9+.7*G.s); P.spin=S.mv?0:1; }
   const con0=PPw.connect; PPw.connect=function(w,q){ con0.call(this,w,q); if(q.c>.2||q.heavy) landed(w,w.pos.clone(),0,this.pierce); };
   /* เด้งกลับเข้าหาเป้าถัดไป ยิ่งเด้งต่อเนื่องยิ่งแรง (สุดที่ 6) */
