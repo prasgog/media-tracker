@@ -3,8 +3,8 @@
       ชื่อท่ามีคำว่า pin/rise เพื่อให้กติกาแผล มือร้อน และฝูงยักษ์ ใช้ของเดิมได้เลย
    2) Rope.heal: ตีโดนยักษ์เท่านั้นถึงได้เลือดคืน  3) P.hidden 0..1 และ g.unseen (แยกรายตัว) ยักษ์จำที่สุดท้ายไว้ใน g.lastP */
 const ROPE={ hold:1.7, reach:3, reachM:8, turns:2.35, turnS:.27, more:.55, moreMax:1.7, slack:4, cool:13, down:5.6, downMin:4, slow:.42, step:.34, max:92,
-  heal:{ light:.045, heavy:1.25, cap:7.5, wound:1.7, rally:.3, rallyT:4, bud:30, fill:7 },
-  see:{ in:1.2, out:1.75, near:1.9, rise:1.7, lose:.35, noise:7.6, lost:.82, amb:2.1 } };
+  heal:{ light:.045, base:1.5, heavy:1.3, cap:8, wound:1.7, shut:.55, rally:.3, rallyT:4, bud:30, fill:7 },
+  see:{ in:1.05, out:1.5, rise:1.3, lose:.35, noise:.82, lost:.82, amb:2.1 } };
 const Rope=(()=>{
   const S={ k:null, g:null, T:0, need:3, dir:1, held:0, cool:0, th:[], t:0, R:0, Rk:0, phi:0, last:0, loose:new Spring1(0), wob:0, v:0, rev:0, fresh:false, st:{x:0,y:0,m:0}, freshT:0, finger:null, end:V(), endV:0, heave:0, c:V(), cv:V(), slip:0, turnN:0, bud:0, lost:0, lostT:9, tapN:0, healN:0, healT:0, visT:0, told:false, cam:null };
   const legs=g=>[0,1].map(i=>!g.B['sh'+i].gone?g.B['sh'+i]:g.B['th'+i]);
@@ -83,9 +83,9 @@ const Rope=(()=>{
     cam.position.copy(c.p); cam.up.set(0,1,0); cam.lookAt(c.l); const d=unit(add(c.l,c.p,-1)); cam3.yaw=Math.atan2(d.x,d.z); cam3.pitch=Math.asin(clamp(d.y,-1,1)); cam3.dist=5; cam3.fov=c.f; cam3.roll=cam3.lift=0; g.seeThrough(add(P.pos,UP,1.2),cam.position,dt); cam3.finish(dt); }
 
   /* ───── ฟื้นเลือดจากการตี ───── */
-  function heal(d,g,heavy){ if(state!=='play'||P.hp<=0||P.hp>=100||P.mode==='cine') return; const H=ROPE.heal, x=clamp(d/(11*L_().dmg),0,6), w=g.woundT>0||g.act.k==='ropepin'?H.wound:1; let h;
-    if(heavy) h=Math.min(H.cap,H.heavy*x)*w; else { S.tapN=Math.min(12,S.tapN+1); h=H.light*Math.min(x,2)*w/(1+S.tapN*.12); }
-    if(S.lostT<H.rallyT&&S.lost>0){ const r=S.lost*(heavy?H.rally*clamp(x/3,.4,1):.02); S.lost-=r; h+=r; } h=Math.min(h,S.bud,100-P.hp); if(h<=0) return; S.bud-=h; P.hp+=h; S.healN+=h; S.sum=(S.sum||0)+h; if(heavy||S.healN>2){ const n=clamp(Math.round(S.healN*1.2),2,11); t0.copy(P.pos).addScaledVector(P.up,1); FX.burst(t0,n,0x6dff9c,1.5+n*.12,.075,-.45,.65); if(S.healN>=2.5) FX.num(add(P.pos,P.up,2.1),'+'+Math.round(S.healN),16,'#7dff9a'); if(heavy) SND.tone(620,930,.12,.07,'sine'); S.healN=0; } }
+  function heal(d,g,heavy){ if(state!=='play'||P.hp<=0||P.hp>=100||P.mode==='cine') return; const H=ROPE.heal, x=clamp(d/(11*L_().dmg),0,6), w=g.woundT>0||g.act.k==='ropepin'?H.wound:g.open()?1:H.shut; let h;
+    if(heavy) h=Math.min(H.cap,H.base+H.heavy*x)*w; else { S.tapN=Math.min(12,S.tapN+1); h=H.light*Math.min(x,2)*(Gore.q?.heavy?4:1)*w/(1+S.tapN*.12); }
+    if(S.lostT<H.rallyT&&S.lost>0){ const r=S.lost*(heavy?H.rally*clamp(x/3,.4,1):.008); S.lost-=r; h+=r; } h=Math.min(h,S.bud,100-P.hp); if(h<=0) return; S.bud-=h; P.hp+=h; S.healN+=h; S.sum=(S.sum||0)+h; if(heavy||S.healN>2){ const n=clamp(Math.round(S.healN*1.2),2,11); t0.copy(P.pos).addScaledVector(P.up,1); FX.burst(t0,n,0x6dff9c,1.5+n*.12,.075,-.45,.65); if(S.healN>=2.5) FX.num(add(P.pos,P.up,2.1),'+'+Math.round(S.healN),16,'#7dff9a'); if(heavy) SND.tone(620,930,.12,.07,'sine'); S.healN=0; } }
   function recover(dt){ const H=ROPE.heal; S.bud=Math.min(H.bud,S.bud+H.fill*dt); S.lostT+=dt; if(S.lostT>H.rallyT) S.lost=0; S.tapN=Math.max(0,S.tapN-dt*1.5); }
 
   /* ───── แอบ ───── */
@@ -95,9 +95,9 @@ const Rope=(()=>{
   function vision(g){ if(g.sleeping) return 0; const dx=P.pos.x-g.pos.x, dz=P.pos.z-g.pos.z, d=Math.hypot(dx,dz)||.1, a=Math.abs(wrap(Math.atan2(dx,dz)-g.yaw)); let v=1-sm(E.in,E.out,a); if(v>0){ eye.copy(g.B.head.a); chest.copy(P.pos).addScaledVector(P.up,1); if(covered(g)) v=0; } return v*(1-.6*sm(45,95,d)); }
   const busy=()=>P.att>0||!!P.lunge||!!P.ult||P.charging||P.roping||!!Weapons.S.spin||!!Weapons.S.pound;
   function spot(g,why){ const was=g.unseen||0; g.unseen=0; if(was>.5){ g.wary=Math.min(4,(g.wary||0)+1); if(g.lost_&&!g.dead){ g.lost_=false; g.focus=6; g.cd=Math.max(g.cd,.45); if(g.act.k==='search') g.end(.45); if(!why){ FX.num(add(g.B.head.b,UP,1.1*g.s),'!',46,'#ff5a3a'); SND.tone(420,900,.18,.18,'square'); tell('มันเห็นแล้ว!',1.2); } } } }
-  function sneak(dt){ if(state!=='play'){ P.hidden=0; return; } let m=1; const loud=P.speed>E.noise&&P.mode==='ground', b=busy(), on=P.mode==='body'?P.surf?.own:null; for(const g of living()){ g.lastP??=P.pos.clone(); g.wary=Math.max(0,(g.wary||0)-dt*.05); if((g.visT=(g.visT||0)-dt)<=0){ g.visT=.07; g.vis=vision(g); } let u=g.unseen||0; const near=flat(P.pos).distanceTo(flat(g.pos))<2.6*g.s+6, noise=loud&&near||P.mode==='horse'&&near;
-      if(on===g||g.held||P.mode==='held'||g.top>0||downed(g)&&!g.sleeping) u=Math.max(0,u-dt*3); else if(g.vis>.12){ u=Math.max(0,u-dt*g.vis/E.lose); if(u<=.35&&g.lost_) { g.unseen=.6; spot(g); u=0; } } else if(noise){ u=Math.max(0,u-dt*.8); if(u<=.35&&g.lost_){ g.unseen=.6; spot(g); u=0; } } else if(!b) u=Math.min(1,u+dt/(E.rise*(1+.45*g.wary)));
-      g.unseen=u; if(u<.4) g.lastP.copy(P.pos); if(u>E.lost&&!g.lost_&&!downed(g)){ g.lost_=true; g.srch=0; } if(u<.3) g.lost_=false; m=Math.min(m,u); }
+  function sneak(dt){ if(state!=='play'){ P.hidden=0; return; } let m=1; const loud=P.speed>L_().run*E.noise&&P.mode==='ground', b=busy(), on=P.mode==='body'?P.surf?.own:null; for(const g of living()){ g.lastP??=P.pos.clone(); g.wary=Math.max(0,(g.wary||0)-dt*.05); if((g.visT=(g.visT||0)-dt)<=0){ g.visT=.07; g.vis=vision(g); } let u=g.unseen||0; const near=flat(P.pos).distanceTo(flat(g.pos))<2.6*g.s+6, noise=loud&&near||P.mode==='horse'&&near;
+      if(on===g||g.held||P.mode==='held'||g.top>0||downed(g)&&!g.sleeping) u=Math.max(0,u-dt*3); else if(g.vis>.12){ u=Math.max(0,u-dt*g.vis/(g.lost_?1.1:E.lose)); /* กำลังหาอยู่ ต้องเห็นชัดๆ พักหนึ่งถึงจะรู้ตัว */ if(u<=.35&&g.lost_) { g.unseen=.6; spot(g); u=0; } } else if(noise){ u=Math.max(0,u-dt*.8); if(u<=.35&&g.lost_){ g.unseen=.6; spot(g); u=0; } } else if(!b) u=Math.min(1,u+dt/(E.rise*(1+.45*g.wary)));
+      g.unseen=u; if(u<.2) g.lastP.copy(P.pos); if(u>E.lost&&!g.lost_&&!downed(g)){ g.lost_=true; g.srch=0; } if(u<.3) g.lost_=false; m=Math.min(m,u); }
     P.hidden=m; if(m>.7&&!S.tipS){ S.tipS=1; tell('มันมองไม่เห็นแล้ว ตีทีแรกจะแรงมาก',2.6); } }
 
   /* ตาเล็กๆ กลางล่างจอ ปรือลงเมื่อซ่อนตัวได้ กับขอบจอหม่น */
@@ -141,20 +141,20 @@ const Rope=(()=>{
   wr(g,'dispose',function(f){ if(Rope.S.g===this){ Rope.cut(true); Rope.S.g=null; } f.call(this); });
 
   /* ── มองไม่เห็นเรา: เล็งที่ที่เห็นครั้งสุดท้าย ── */
-  const blind=(x,k=.5)=>x.unseen>k&&!!x.lastP;
+  const blind=(x,k=.32)=>x.unseen>k&&!!x.lastP;
   wr(g,'aim',function(f,A,l){ if(A.tg||!blind(this)) return f.call(this,A,P.roping?l*.2:l); /* โดนพันขาอยู่ เล็งไม่ทันคนที่วิ่งวน */ return flat(this.lastP); });
   wr(g,'doMove',function(f,o){ if(!this.act.tg&&blind(this)) o.want=Math.atan2(this.lastP.x-this.pos.x,this.lastP.z-this.pos.z); return f.call(this,o); });
   wr(g,'finishPose',function(f,dt,tg){ if(tg===P.pos&&blind(this,.45)&&!this.dead) tg=this.act.see||add(this.lastP,UP,1); return f.call(this,dt,tg); });
   wr(g,'pickGoal',function(f,on,dist){ if(!this.lost_||on) return f.call(this,on,dist); this.focus=0; this.bored=9; this.wk0=undefined; const r=f.call(this,false,99); if(r.k==='player'){ if(!this.roam||flat(this.pos).distanceTo(this.roam)<4*this.s+3) this.roam=V(rnd(-42,42),0,rnd(-42,42)); r.pos=this.roam; } return r; });
-  wr(g,'brain',function(f,sp,o,on,play){ if(!play||on||!blind(this)) return f.call(this,sp,o,on,play); if(this.lost_&&!this.srch&&!this.final&&this.goal?.k!=='cave'){ this.srch=1; this.seq=null; this.start('search',{y0:Math.atan2(this.lastP.x-this.pos.x,this.lastP.z-this.pos.z),sg:Math.random()<.5?1:-1}); this.srN=(this.srN||0)+1; return; }
+  wr(g,'brain',function(f,sp,o,on,play){ if(!play||on||!blind(this)){ f.call(this,sp,o,on,play); if(play&&!on&&this.vis<.15&&this.goal?.k==='player') o.turn*=.5; /* อยู่นอกสายตา มันหันหาช้าลง */ return; } if(this.lost_&&!this.srch&&!this.final&&this.goal?.k!=='cave'){ this.srch=1; this.seq=null; this.start('search',{y0:Math.atan2(this.lastP.x-this.pos.x,this.lastP.z-this.pos.z),sg:Math.random()<.5?1:-1}); this.srN=(this.srN||0)+1; return; }
     const p=P.pos; P.pos=this.lost_&&this.roam?this.roam.clone():this.lastP.clone(); try{ if(this.lost_&&this.goal?.k==='player') this.cd=Math.max(this.cd,.5); f.call(this,sp,o,on,play); } finally{ P.pos=p; } });
   /* มองหา: ก้มดู หันซ้ายขวา ป้องตา เดินไปดูที่ที่เห็นครั้งสุดท้าย */
-  FREE.search=(G,A,o)=>{ const s=G.s, t=A.t, e=Math.sin(t*1.9)*A.sg, up=sm(.2,.6,t); if(!A.q){ A.q=1; FX.num(add(G.B.head.b,UP,1.2*s),'?',44,'#ffe9a8'); SND.tone(300,210,.35,.14,'triangle'); if(G.srN<3) tell('มันหาเราไม่เจอแล้ว',1.6); } const d=flat(G.lastP).sub(flat(G.pos)); o.want=A.y0+e*.95; o.turn=.75; o.pitch=.3+.12*Math.sin(t*3.1); o.twist=.38*e; o.hip=(4.35+.12*Math.sin(t*3.8))*s; if(d.length()>3*s&&t>.8) o.vel=d.normalize().multiplyScalar(G.ai.v*.32); const i=A.sg>0?1:0, k=i?1:-1; G.H(i,1.25,k*.55,lerp(5,8.15,up),9); G.H(1-i,.7+.3*e,-k*2.3,4.2,7); A.see=add(add(G.B.head.a,G.f,6*s),G.side,Math.sin(t*2.6)*7*s*A.sg).setY(1.5*s); if(t>3.6) G.end(.35); };
+  FREE.search=(G,A,o)=>{ const s=G.s, t=A.t, e=Math.sin(t*1.75)*A.sg, up=sm(.2,.6,t); if(!A.q){ A.q=1; FX.num(add(G.B.head.b,UP,1.2*s),'?',44,'#ffe9a8'); SND.tone(300,210,.35,.14,'triangle'); if(G.srN<3) tell('มันหาเราไม่เจอแล้ว',1.6); } const d=flat(G.lastP).sub(flat(G.pos)); o.want=A.y0+e*.62; o.turn=.55; o.pitch=.3+.12*Math.sin(t*3.1); o.twist=.38*e; o.hip=(4.35+.12*Math.sin(t*3.8))*s; if(d.length()>3*s&&t>.8) o.vel=d.normalize().multiplyScalar(G.ai.v*.32); const i=A.sg>0?1:0, k=i?1:-1; G.H(i,1.25,k*.55,lerp(5,8.15,up),9); G.H(1-i,.7+.3*e,-k*2.3,4.2,7); A.see=add(add(G.B.head.a,G.f,6*s),G.side,Math.sin(t*2.6)*7*s*A.sg).setY(1.5*s); if(t>3.6) G.end(.35); };
 
   /* ── ดาเมจที่เราทำ: ซุ่มตีแรงขึ้น แล้วคืนเลือด ── */
   const mine=(x,at)=>!Gore.q?.trap&&!Gore.q?.ally&&(P.att>0||P.lunge||P.ult||P.spin>0||Weapons.S.spin||Weapons.S.pound||Weapons.S.axe||Weapons.S.missiles.length>0||Weapons.S.shots.length>0||Weapons.S.ram)&&P.sinceHurt!==0;
   const ambush=x=>x.unseen>ROPE.see.lost&&!x.final&&!x.dead&&!/kneel|pin|sleep|rise|tired/.test(x.act.k);
-  wr(g,'damage',function(f,d,at,txt){ if(this.dead||txt||!at||!mine(this,at)) return f.call(this,d,at,txt); const hv=Gore.heavy(d), am=ambush(this), fl=this.flash, w=this.woundT>0; this.flash=0; f.call(this,d,at,txt); const hit=this.flash>=1; if(!hit){ this.flash=fl; } else Rope.heal(d*(this.armor>0?.3:1),this,hv);
+  wr(g,'damage',function(f,d,at,txt){ if(this.dead||txt||!at||!mine(this,at)) return f.call(this,d,at,txt); const hv=Gore.heavy(d), am=ambush(this), fl=this.flash, w=this.woundT>0; this.flash=0; f.call(this,d,at,txt); const hit=this.flash>=1; if(!hit){ this.flash=fl; } else Rope.heal(d*(this.armor>0?.5:1),this,P.ult||Gore.q?.c>=.5||!Gore.q&&hv); /* ฟันรัวไม่นับเป็นหนัก แม้ดาบที่สามจะตัดขาได้ */
     if(am&&hit){ Rope.spot(this,'hit'); FX.num(add(at,UP,.8),'ซุ่มตี!',38,'#8fe8ff'); FX.burst(at,20,0x8fe8ff,9,.16+.04*this.s); SND.hit(1.4); slow(.12,.18); cam3.shake(.5); this.stun(1.8); this.focus=6; } else if(hit) Rope.spot(this,'hit'); });
   Rope.ambush=ambush;
 }
