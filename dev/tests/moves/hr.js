@@ -1,0 +1,5 @@
+// อัตราโดนของตีหนัก จากจุดสุ่มรอบยักษ์
+(async()=>{const {b,p,errs}=await require('../t.js')();
+console.log(await p.evaluate(()=>{const g=GAME,o={};g.pause(true);for(const w of ['fists','axe','web','blades'])for(const mode of ['stand','push','body','air']){let h=0,sp=0;const N=24;for(let i=0;i<N;i++){g.setup(i%4);g.play();Weapons.owned.add(w);Weapons.set(w);const G=g.G,P=g.P;G.update=()=>{};g.sim(1/60);const a=i*2.4,R=(1.6+(i%6)*.55)*G.s;P.pos.copy(G.pos).add(new THREE.Vector3(Math.sin(a)*R,0,Math.cos(a)*R));const d=G.pos.clone().sub(P.pos);g.cam3.yaw=Math.atan2(d.x,d.z)+(i%3-1)*.4;g.cam3.pitch=.1;P.fwd.copy(d).setY(0).normalize();P.flow=20;g.input.L={id:-1};g.input.stick.x=0;g.input.stick.y=mode==='push'?1:0;let hit=0,wk=0;const D=G.damage;G.damage=function(d){hit=1};G.hitWeak=function(){hit=wk=1};
+ if(mode==='body'){const b=G.B[i%2?'th0':'sh1'];P.attach(b,b.point(.6,P.pos))}if(mode==='air'){P.mode='air';P.pos.y=2+i%5;P.vel.set(0,6,0);P.noAtt=.3}
+ g.sim(1/60);P.strike(.6);for(let k=0;k<80;k++)g.sim(1/60);h+=hit;sp+=wk}(o[w]??={})[mode]=Math.round(h/N*100)+'% จุด '+Math.round(sp/N*100)+'%'}return o}),errs.slice(0,3));await b.close()})()
