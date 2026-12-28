@@ -81,7 +81,7 @@ const Horse=(()=>{
       if(this.mounted&&P.mode!=='horse'){ const hit=P.hurtT>0; this.off(hit?1.1:.3); this.rideT=0; if(hit){ this.scareCd=0; this.rearT=this.v<7?.7:0; this.flee=.5; this.fleeD.copy(this.f); this.whinny(1); } }
       if(P.mode==='horse'&&!this.mounted) P.mode='air';
       for(const k of ['noMount','hop','rearT','fallT','scareCd','flee','wallT']) this[k]=Math.max(0,this[k]-dt); this.rideT+=dt; this.landT=P.mode==='air'?0:this.landT+dt; tick++;
-      if(this.leap>0&&P.mode==='air'&&level>=2){ this.leap-=dt; if(!P.swHold) this.leap=0; else if(this.leap<=0) P.shoot(P.swHold.x,P.swHold.y,level>=3); } // ปัดขึ้นค้างจากหลังม้า = กระโดดแล้วยิงสลิงต่อเลย
+      if(this.leap>0&&P.mode==='air'&&(P.can('sling')||P.can('gear'))){ this.leap-=dt; if(!P.swHold) this.leap=0; else if(this.leap<=0) P.shoot(P.swHold.x,P.swHold.y,P.can('gear')); } // ปัดขึ้นค้างจากหลังม้า = กระโดดแล้วยิงสลิงต่อเลย
       const f0=this.f; let q;
       if(this.mounted){ this.state='ride'; this.flee=0; const boost=add(P.vel,this.set,-1).dot(f0); if(boost>2) this.v=Math.min(44,this.v+boost*.7); const max=(HT.min+HT.stack*P.stacks)*(this.hang?.9:1); const wn=this.wallN; if(this.wallT>0&&this.want.dot(wn)<0) this.want.set(wn.z*this.wallS,0,-wn.x*this.wallS).multiplyScalar(this.mag).addScaledVector(wn,.15); let mag=this.rearT>.15?0:this.mag, w=Math.atan2(this.want.x,this.want.z), err=mag>.15?wrap(w-this.yaw):0;
         if(mag>.15){ if(Math.abs(err)>2.2&&this.v>9){ q={v:0,acc:34,yaw:this.yaw+Math.sign(err||1)*.5}; if(tick%6===0) FX.burst(this.pos,2,L_().ground,3,.16,.5,.5); } // ดึงกลับหลัง = เบรกไถลแล้วค่อยหัน
