@@ -23,7 +23,7 @@ const Weapons=(()=>{
   const spots=()=>[...(Pack.list.length>1?Pack.list.flatMap(g=>g.weak):G.weak),...World.targets()].filter(w=>!w.broken&&!(w.b&&w.b.gone));
   const gap=w=>w.pos.distanceTo(P.pos)-.3*G.s;
   /* เลือกเป้าให้ตรงใจ: จุดที่มอง/ดันนิ้วไปหา/ใกล้สุด ช่องเปิดของท่าที่มันเพิ่งทำก่อน เป้าเดิมได้เปรียบจะได้ไม่สลับไปมา  dir = เล็งทิศนั้นอย่างเดียว */
-  function pick(range,cone,dir){ let best=null,bs=1e9; const st=input.stick, mag=Math.hypot(st.x,st.y), {f,r,look}=P.camDir(), go=mag>.3?f.multiplyScalar(st.y/mag).addScaledVector(r,st.x/mag):null, body=P.mode==='body', A=G.act, kn=A.k==='kneel', lim=dir?cone:Math.min(cone,-.2), v=V();
+  function pick(range,cone,dir){ let best=null,bs=1e9; const st=input.stick, mag=Math.hypot(st.x,st.y), {f,r,look}=P.camDir(), go=mag>.3?f.multiplyScalar(st.y/mag).addScaledVector(r,st.x/mag):null, body=P.mode==='body', A=G.act, kn=A.k==='kneel', lim=dir?cone:Math.min(cone,-.2), v=V(); if(!dir) range+=Math.min(4,range*.25+.8*G.s);
     const aim=(p,d)=>{ v.copy(p).sub(P.pos); const h=Math.hypot(v.x,v.z)||1e-4, g=go&&!body?(v.x*go.x+v.z*go.z)/h:0; v.normalize(); if(go&&!body&&g<-.35&&d>3) return -2; return dir?v.dot(dir):Math.max(v.dot(look),g*.95); }; // ดันนิ้วหนี = ไม่ดูดกลับไปหา
     for(const w of spots()){ const d=gap(w); if(d>range) continue; const a=aim(w.pos,d); if(a<-1.5||d>4&&a<lim) continue; const op=w.kind==='nape'?(kn?.35:1.1):w.kind==='elbow'&&/slam|sweep|swat|grab|pound/.test(A.k)&&A.t>A.w&&w.id==='elbow'+A.i?.65:1, sc=(Math.max(0,d)+1)*(1.7-.7*a)*op*(w===S.aimW&&rt-S.aimT<1.2?.7:1); if(sc<bs){ bs=sc; best=w; } }
     if(!best&&!dir&&!body&&!G.dead&&state==='play') best=flesh(Math.min(range,6+1.2*G.s),aim); if(best){ S.aimW=best; S.aimT=rt; } return best; }
