@@ -168,7 +168,7 @@ const World=(()=>{
     alive(){ let n=0; for(const h of houses) if(h.alive) n++; return n; }, targets(){ return cave.closed?[]:[tgt]; },
     setup(L){ Boom.clear(); for(const h of houses){ h.max=h.hp=100+18*level; Object.assign(h,{alive:true,sh:0,lt:-9,burn:0,fall:0,fv:0,lean:0,r:[{},{}]}); hPaint(h); } placePillars(L); setCave(); placeFolk(); W.folk=N; danger.t=0; bt=0; time=Math.max(time,0); if(P) P.topS=null; W.draw(); },
     update(dt,play){ updHouses(dt); updFolk(dt,play); updPillars(dt); updCave(dt,play); Boom.update(dt); if(play) trample(dt); if(!P) return; if(P.mode!=='body') P.topS=null;
-      if(P.mode==='air'&&!P.lunge&&!P.line&&P.vel.y<0&&P.noAtt<=0) landHelp(dt); if(P.mode==='ground'||P.mode==='air'&&!P.lunge&&!P.line){ const n=push(P.pos,.45); if(n){ const v=P.vel.dot(n); if(v<0) P.vel.addScaledVector(n,-v); } } else if(P.mode==='horse') push(Horse.pos,1); },
+      if(P.mode==='air'&&!P.lunge&&!P.line&&P.vel.y<0&&P.noAtt<=0) landHelp(dt); if(P.mode==='ground'||P.mode==='air'&&!P.lunge&&!P.line){ const n=push(P.pos,.45); if(n){ const v=P.vel.dot(n); if(v<0) P.vel.addScaledVector(n,-v); } } },
     draw(){ drawHouses(); drawFolk(); drawPillars(); drawCave(); Boom.draw(); },
     blast(pos,r=6,power=1,dir){ Boom.go(pos,r,dir); const D=dmgOf(power), g=flat(pos), low=pos.y<r; if(state==='title') return; danger.x=g.x; danger.z=g.z; danger.t=4;
       if(low) for(const h of houses) if(h.alive){ const d=Math.max(0,h.pos.distanceTo(g)-2.6*h.s); if(d<r) hitHouse(h,D*(1-.6*d/r),dir||h.pos.clone().sub(g)); }
