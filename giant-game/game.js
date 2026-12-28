@@ -7,32 +7,33 @@ const T = THREE;
 
 /* ───────── 1 ค่าปรับสมดุล (แก้ตรงนี้ที่เดียว) ───────── */
 /* หนึ่งแถว = หนึ่งศึก  beast=สัตว์ el=ธาตุ pack=มากันแบบไหน (pack.js) forbid=จุดม่วงห้ามตี (ชื่อจุดอยู่ใน Beasts.spots) ray=ยิงแสงตาได้กี่รอบ
-   power/how = ข้อความเปิดศึก  run/body/dmg/traps = ค่ากลางของผู้เล่น อาวุธไปคูณต่อเอง */
+   power/how = ข้อความเปิดศึก  drop=ของที่ได้เมื่อชนะ (อาวุธ web|axe|blades|wings หรือของ flask|stake|trap) ข้อความ power ของแถวถัดไปต้องตรงกัน
+   run/body/dmg/traps = ค่ากลางของผู้เล่น อาวุธไปคูณต่อเอง */
 const LEVELS = [
   { name:'หมูป่าเขี้ยวตอ', beast:'boar', H:14, hp:2700, skin:0x9a6248, plate:0x3a2420, sky:[0xf6b48a,0xd96a5a], ground:0xa8694c, tempo:.9, forbid:['belly'], drop:'web',
     story:'มันขวิดหมู่บ้านทุกคืน', power:'พลังดิบ', how:'ล่อให้พุ่งชนเสา เขี้ยวจะติด แล้วรีบฟัน', run:11, body:8, dmg:1.3, traps:4 },
-  { name:'ลิงขโมยฟ้า', beast:'monkey', H:17, hp:3200, skin:0xa8632f, plate:0x5a2f1c, sky:[0xf3cf8e,0xc97b4a], ground:0x9c7a4d, tempo:1, forbid:['tail'], drop:'claws',
+  { name:'ลิงขโมยฟ้า', beast:'monkey', H:17, hp:3200, skin:0xa8632f, plate:0x5a2f1c, sky:[0xf3cf8e,0xc97b4a], ground:0x9c7a4d, tempo:1, forbid:['tail'], drop:'axe',
     story:'ของในบ้านหายหมด มันเก็บไว้บนเสา', power:'ใยโหน', how:'มันชอบทำตามเรา กลิ้งล่อสามที มันจะเวียนหัว', run:11.5, body:9, dmg:1.4, traps:4 },
   { name:'โคถอนเสา', beast:'ox', H:20, hp:3700, skin:0xcfae86, plate:0x6a4630, sky:[0xf7c9a0,0xb5524a], ground:0x9a6a4c, tempo:.95, forbid:['back'], drop:'blades',
-    story:'เสาหินหายไปทีละต้น', power:'กรงเล็บ', how:'มันถือเสาอยู่ ให้เข้าไปชิดตัว ฟันศอกให้มันทำหล่น', run:12, body:10, dmg:1.5, traps:5 },
+    story:'เสาหินหายไปทีละต้น', power:'ขวาน', how:'มันถือเสาอยู่ ให้เข้าไปชิดตัว ฟันศอกให้มันทำหล่น', run:12, body:10, dmg:1.5, traps:5 },
   { name:'ช้างกลืนลม', beast:'elephant', H:25, hp:4200, skin:0x7c8088, plate:0xc79a3a, sky:[0xe8d2b0,0x8f7a86], ground:0x9b8068, tempo:.9, forbid:['belly','brow'], drop:'wings',
     story:'ลมหายใจมันดูดหลังคาไปทั้งแถบ', power:'ดาบคู่', how:'มันดูด ให้หมอบ คลื่นพื้นมา ให้กระโดด', run:12, body:11, dmg:1.6, traps:5 },
   { name:'ควายไฟขี้โมโห', beast:'buffalo', el:'fire', H:23, hp:4600, skin:0x4c4858, plate:0x9a8a74, sky:[0xffa060,0x6a2430], ground:0x7a4438, tempo:1.05, forbid:['brow','back'], drop:'flask',
     story:'ใครมองหน้ามัน บ้านคนนั้นไหม้', power:'ปีก', how:'อย่าตีรัว มันโกรธง่าย รอให้มันหอบแล้วค่อยรุม', run:12.5, body:12, dmg:1.7, traps:5 },
   { name:'สองพี่น้องหมูโค', beast:'boar', beast2:'ox', pack:'brothers', H:20, hp:3100, skin:0x8a5a48, plate:0x2e2a34, sky:[0xf29a9a,0x8f3f63], ground:0x8a4f55, tempo:1, forbid:['belly'], drop:'stake',
-    story:'พี่พุ่ง น้องทุบ มาด้วยกันเสมอ', power:'หมุดเพิ่ม', how:'ล่อพี่ให้พุ่งชนน้อง', run:12.5, body:12, dmg:1.8, traps:6 },
-  { name:'แรดเกราะลาวา', beast:'rhino', el:'lava', H:29, hp:4900, skin:0x78808e, plate:0x9aa0a8, sky:[0xff8f5b,0x4a1a2a], ground:0x4e3638, tempo:1, forbid:['shoulder'], drop:'axe',
-    story:'มันเดินผ่านที่ไหน พื้นแตกเป็นไฟ', power:'ขวานหนัก', how:'เกราะฟันไม่เข้า ล่อให้ชนเสาจนเกราะแตก', run:13, body:14, dmg:1.9, traps:6 },
-  { name:'ลิงร้อยเงา', beast:'monkey', pack:'mirage', ray:1, H:24, hp:5200, skin:0x5a4a7a, plate:0xd8c890, sky:[0xb9a0d8,0x3a2a5a], ground:0x6a5570, tempo:1.1, forbid:['tail','belly'], drop:'web',
+    story:'พี่พุ่ง น้องทุบ มาด้วยกันเสมอ', power:'ยาเพิ่ม', how:'ล่อพี่ให้พุ่งชนน้อง', run:12.5, body:12, dmg:1.8, traps:6 },
+  { name:'แรดเกราะลาวา', beast:'rhino', el:'lava', H:29, hp:4900, skin:0x78808e, plate:0x9aa0a8, sky:[0xff8f5b,0x4a1a2a], ground:0x4e3638, tempo:1, forbid:['shoulder'], drop:'web',
+    story:'มันเดินผ่านที่ไหน พื้นแตกเป็นไฟ', power:'หมุดเพิ่ม', how:'เกราะฟันไม่เข้า ล่อให้ชนเสาจนเกราะแตก', run:13, body:14, dmg:1.9, traps:6 },
+  { name:'ลิงร้อยเงา', beast:'monkey', pack:'mirage', ray:1, H:24, hp:5200, skin:0x5a4a7a, plate:0xd8c890, sky:[0xb9a0d8,0x3a2a5a], ground:0x6a5570, tempo:1.1, forbid:['tail','belly'], drop:'stake',
     story:'เห็นห้าตัว จริงตัวเดียว', power:'ใยเพิ่ม', how:'ตัวจริงมีเงาและเท้าทำฝุ่นฟุ้ง', run:13, body:14, dmg:2, traps:6 },
-  { name:'โคหมอกขาว', beast:'ox', pack:'fog', ray:2, H:32, hp:6100, skin:0xd8d4cc, plate:0x5a6470, sky:[0xd8dde0,0x8a949c], ground:0x87827c, tempo:1, forbid:['back','knee'], drop:'blades',
-    story:'ได้ยินเสียงฝีเท้า แต่มองไม่เห็น', power:'ดาบคม', how:'มองหาตาแดงในหมอก แล้วฟังเสียงเท้า', run:13.5, body:16, dmg:2.1, traps:7 },
-  { name:'แรดฝาแฝด', beast:'rhino', pack:'twins', H:27, hp:4000, skin:0x6a5a52, plate:0xc8b08a, sky:[0xf0c890,0xa05a48], ground:0x8d6a4e, tempo:1.1, forbid:['shoulder','brow'], drop:'claws',
-    story:'ตัวหนึ่งเจ็บ อีกตัวโกรธแทน', power:'กรงเล็บ', how:'ล้มให้ใกล้กัน ไม่งั้นอีกตัวจะปลุก', run:13.5, body:16, dmg:2.2, traps:7 },
-  { name:'หมูระเบิดแยกร่าง', beast:'boar', el:'bomb', pack:'split', H:34, hp:6200, skin:0x6e5a3a, plate:0x3c4a2a, sky:[0xd8d070,0x5a5a2a], ground:0x76683e, tempo:1.1, forbid:['belly','knee'], drop:'wings',
-    story:'ยิ่งผ่า ยิ่งมีหลายตัว', power:'ปีกไฟ', how:'มันพองตัวเมื่อไร ฟันถุงเหลืองให้แตก หรือวิ่งหนีให้ไกล', run:14, body:18, dmg:2.3, traps:7 },
-  { name:'พญาควายโลกันตร์', beast:'buffalo', el:'lava', ray:2, H:48, hp:9400, skin:0x43344c, plate:0xf0b040, sky:[0xff7a4b,0x3a0f2a], ground:0x4a2a34, tempo:1.15, forbid:['brow','back'], drop:'god',
-    story:'เจ้าของสัตว์ทั้งหมด โกรธที่สุดในโลก', power:'พลังเทพ', how:'รอให้มันโกรธจนหมดแรง แล้วเอาคืนให้หมด', run:15, body:22, dmg:2.6, traps:8 },
+  { name:'โคหมอกขาว', beast:'ox', pack:'fog', ray:2, H:32, hp:6100, skin:0xd8d4cc, plate:0x5a6470, sky:[0xd8dde0,0x8a949c], ground:0x87827c, tempo:1, forbid:['back','knee'], drop:'flask',
+    story:'ได้ยินเสียงฝีเท้า แต่มองไม่เห็น', power:'หมุดเพิ่ม', how:'มองหาตาแดงในหมอก แล้วฟังเสียงเท้า', run:13.5, body:16, dmg:2.1, traps:7 },
+  { name:'แรดฝาแฝด', beast:'rhino', pack:'twins', H:27, hp:4000, skin:0x6a5a52, plate:0xc8b08a, sky:[0xf0c890,0xa05a48], ground:0x8d6a4e, tempo:1.1, forbid:['shoulder','brow'], drop:'trap',
+    story:'ตัวหนึ่งเจ็บ อีกตัวโกรธแทน', power:'ยาเพิ่ม', how:'ล้มให้ใกล้กัน ไม่งั้นอีกตัวจะปลุก', run:13.5, body:16, dmg:2.2, traps:7 },
+  { name:'หมูระเบิดแยกร่าง', beast:'boar', el:'bomb', pack:'split', H:34, hp:6200, skin:0x6e5a3a, plate:0x3c4a2a, sky:[0xd8d070,0x5a5a2a], ground:0x76683e, tempo:1.1, forbid:['belly','knee'], drop:'web',
+    story:'ยิ่งผ่า ยิ่งมีหลายตัว', power:'กับดักเพิ่ม', how:'มันพองตัวเมื่อไร ฟันถุงเหลืองให้แตก หรือวิ่งหนีให้ไกล', run:14, body:18, dmg:2.3, traps:7 },
+  { name:'พญาควายโลกันตร์', beast:'buffalo', el:'lava', ray:2, H:48, hp:9400, skin:0x43344c, plate:0xf0b040, sky:[0xff7a4b,0x3a0f2a], ground:0x4a2a34, tempo:1.15, forbid:['brow','back'], drop:null,
+    story:'เจ้าของสัตว์ทั้งหมด โกรธที่สุดในโลก', power:'ใยเพิ่ม', how:'รอให้มันโกรธจนหมดแรง แล้วเอาคืนให้หมด', run:15, body:22, dmg:2.6, traps:8 },
 ];
 const TUNE = {
   fallSafe:31,         // ตกเร็วกว่านี้เจ็บ (สูงราว 20 เมตร) เว้นแต่ม้ารับหรือปัดลงกระแทก
