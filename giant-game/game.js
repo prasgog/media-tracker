@@ -167,7 +167,7 @@ class Giant {
     const sh=this.sh, pit=this.pitch.x+this.top*1.32+sh.hunch*(1-sm(.2,1,this.pitch.x))*(1-sm(0,.3,this.top)), u=UP.clone().multiplyScalar(Math.cos(pit)).addScaledVector(f,Math.sin(pit)).applyAxisAngle(f,this.roll.x), tf=f.clone().multiplyScalar(Math.cos(pit)).addScaledVector(UP,-Math.sin(pit)).applyAxisAngle(f,this.roll.x);
     const tr=r.clone().applyAxisAngle(f,this.roll.x).applyAxisAngle(u,this.twist.x), cf=tf.clone().applyAxisAngle(u,this.twist.x);
     let P=add(this.pos,UP,this.hip.x).add(this.off.x);
-    if(this.top>0){ const a=this.top, hx=-.85*s, hy=(2.5*sh.lg-.35)*s, K=add(this.pos,f,.85*s); K.y=.4*s; P=add(add(K,f,hx*Math.cos(a)+hy*Math.sin(a)),UP,hy*Math.cos(a)-hx*Math.sin(a)); }
+    if(this.top>0){ const a=this.top, hx=-.85*s, hy=(2.5*sh.lg-.35)*s, K=add(this.pos,f,.85*s); K.y=(.4+sh.fat*sm(0,1.4,a))*s; P=add(add(K,f,hx*Math.cos(a)+hy*Math.sin(a)),UP,hy*Math.cos(a)-hx*Math.sin(a)); }
     this.P=P; const C=add(P,u,sh.tl*s), N=add(C,u,sh.nk*s), look=unit(this.look.x), hu=unit(add(u,look,-.12)), Hb=add(N,unit(add(u,cf,sh.nf)),sh.nl*s);
     B.pelvis.place(add(P,r,-.5*s),add(P,r,.5*s),tf,dt); B.torso.place(add(P,u,.3*s),C,cf,dt); B.chest.place(add(C,tr,(.5-sh.sw)*s),add(C,tr,(sh.sw-.5)*s),cf,dt); B.neck.place(N,Hb,cf,dt); B.head.place(Hb,add(Hb,hu,.7*s),look,dt);
     for(const i of [0,1]){ const g=i?1:-1, so=add(add(C,tr,sh.sw*g*s),u,-.05*s);
