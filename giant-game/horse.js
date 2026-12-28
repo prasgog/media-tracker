@@ -6,7 +6,7 @@ const Horse=(()=>{
   /* ── รูปร่าง: ใช้รูปทรงเดียววาดซ้ำทั้งตัว เบาเครื่อง (2 ครั้งต่อภาพ) ── */
   const lump=new T.LatheGeometry([[.001,-.1],[.62,-.08],[.95,.02],[1,.14],[.8,.88],[.7,.98],[.42,1.06],[.001,1.08]].map(p=>new T.Vector2(...p)),9), NL=30, NB=26;
   const imL=new T.InstancedMesh(lump,mat(0xffffff),NL), imB=new T.InstancedMesh(BOX,mat(0xffffff),NB); for(const o of [imL,imB]){ o.castShadow=o.receiveShadow=true; o.frustumCulled=false; scene.add(o); }
-  const C={ coat:0x9a5530, dark:0x7a3f26, mane:0x2b1a1e, sock:0xe9dcc6, hoof:0x2a2024, saddle:0x4a2a1e, cloth:0x18b7a6, bag:0xcfa66a, rope:0xf3ead8 };
+  const C={ coat:0x9a5530, dark:0x7a3f26, mane:0x2b1a1e, sock:0xe9dcc6, hoof:0x2a2024, saddle:0x4a2a1e, cloth:HERO.main, bag:0xcfa66a, rope:0xf3ead8 };
   const col=new T.Color(), mx=new T.Matrix4(), X=V(),Y=V(),Z=V(); let iL=0,iB=0;
   const part=(im,i,a,b,rx,rz,hint,c)=>{ Y.copy(b).sub(a); const l=Y.length()||1e-4; Y.multiplyScalar(1/l); X.copy(hint).addScaledVector(Y,-hint.dot(Y)); if(X.lengthSq()<1e-6) X.set(Y.y,Y.z,Y.x).addScaledVector(Y,-(Y.x*Y.y+Y.y*Y.z+Y.z*Y.x)); X.normalize(); Z.crossVectors(X,Y); mx.makeBasis(X.multiplyScalar(rx),Y.multiplyScalar(l),Z.multiplyScalar(rz)).setPosition(a); im.setMatrixAt(i,mx); im.setColorAt(i,col.set(c)); };
   const L=(a,b,rx,rz,hint,c)=>part(imL,iL++,a,b,rx,rz,hint,c), B=(a,b,w,d,hint,c)=>{ const m=add(a,b,1).multiplyScalar(.5), h=add(b,a,-1); part(imB,iB++,m,add(m,h),w,d,hint,c); };
@@ -150,4 +150,4 @@ const Horse=(()=>{
     clop(l,v){ const d=this.pos.distanceTo(P.pos); if(v>7) FX.burst(l.p,1,L_().ground,1.8,.15,.4,.45); if(d>30||time-this.tapT<.05) return; this.tapT=time; SND.noise(l.f?900:650,180,.07,.16*(1-d/32)); },
   };
   const WIDE=[0,.3,-.3,.6,-.6,1,-1,1.5,-1.5,2.2,-2.2], NARROW=[0,.2,-.2,.4,-.4];
-  return H; })();
+  H.ink=[imL,imB]; return H; })();
